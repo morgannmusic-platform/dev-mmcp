@@ -1,6 +1,6 @@
 (async function () {
-    const NAVBAR_HTML = 'assets/navbars/accueil/navbar.html';
-    const NAVBAR_CSS = 'assets/navbars/accueil/navbar.css';
+    const NAVBAR_HTML = '/assets/navbars/accueil/navbar.html';
+    const NAVBAR_CSS = '/assets/navbars/accueil/navbar.css';
 
     function loadCSS(href) {
         if (document.querySelector(`link[href="${href}"]`)) return;

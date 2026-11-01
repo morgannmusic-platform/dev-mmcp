@@ -1,8 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-// Remplacer par l'URL de ton Worker Cloudflare lié à la base D1
-const WORKER_URL = "https://api.d1.dev.mm-cp.uk";
+import { getAuth, onAuthStateChanged, updateEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDSPUArpApBuK0Cn9VbeMtqk4JC-gqruJc",
@@ -16,90 +14,75 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
 const profileForm = document.getElementById('profile-form');
 const statusMsg = document.getElementById('status-msg');
-const logoutBtn = document.getElementById('logout-btn');
+const uidInput = document.getElementById('uid');
+const emailInput = document.getElementById('email');
+const displayNameInput = document.getElementById('displayName');
+const phoneInput = document.getElementById('phone');
+const companyInput = document.getElementById('company');
 
-let currentUser = null;
-
-// Verification de l'état de connexion de l'utilisateur
-onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-        window.location.href = '../login.html';
-    } else {
-        currentUser = user;
-        document.getElementById('uid').value = user.uid;
-        document.getElementById('email').value = user.email;
-
-        // Charger les informations existantes depuis le Worker / D1
-        await loadUserProfile(user.uid);
-    }
-});
-
-// Récupération des infos sauvegardées en base D1
-async function loadUserProfile(uid) {
-    try {
-        const response = await fetch(WORKER_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'GET_USER', uid })
-        });
-
-        const data = await response.json();
-        if (data.success && data.user) {
-            document.getElementById('displayName').value = data.user.displayName || '';
-            document.getElementById('phone').value = data.user.phone || '';
-            document.getElementById('company').value = data.user.company || '';
-        }
-    } catch (error) {
-        showStatus('Erreur lors du chargement du profil.', true);
-    }
-}
-
-// Enregistrement des données dans Cloudflare D1
-profileForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    if (!currentUser) return;
-
-    const payload = {
-        action: 'SAVE_USER',
-        uid: currentUser.uid,
-        email: document.getElementById('email').value,
-        displayName: document.getElementById('displayName').value,
-        phone: document.getElementById('phone').value,
-        company: document.getElementById('company').value
-    };
-
-    try {
-        const response = await fetch(WORKER_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-
-        const data = await response.json();
-        if (data.success) {
-            showStatus('Profil mis à jour avec succès !', false);
-        } else {
-            showStatus('Erreur lors de la sauvegarde : ' + data.error, true);
-        }
-    } catch (error) {
-        showStatus('Erreur de connexion au serveur.', true);
-    }
-});
-
-// Bouton de déconnexion
-logoutBtn.addEventListener('click', async () => {
-    await signOut(auth);
-    window.location.href = '../login.html';
-});
-
-function showStatus(text, isError) {
+function showMessage(text, isError = false) {
     statusMsg.textContent = text;
     statusMsg.style.display = 'block';
-    statusMsg.style.backgroundColor = isError ? '#fef2f2' : '#f0fdf4';
-    statusMsg.style.borderColor = isError ? '#fecaca' : '#bbf7d0';
-    statusMsg.style.color = isError ? '#991b1b' : '#166534';
+    statusMsg.style.background = isError ? 'rgba(255, 0, 0, 0.1)' : 'rgba(0, 255, 0, 0.1)';
+    statusMsg.style.color = isError ? '#ff6b6b' : '#51cf66';
+    statusMsg.style.border = isError ? '1px solid rgba(255, 0, 0, 0.2)' : '1px solid rgba(0, 255, 0, 0.2)';
 }
+
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+        uidInput.value = user.uid;
+        emailInput.value = user.email || '';
+
+        // Récupération des données supplémentaires depuis Firestore
+        try {
+            const docRef = doc(db, "users", user.uid);
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                displayNameInput.value = data.displayName || user.displayName || '';
+                phoneInput.value = data.phone || '';
+                companyInput.value = data.company || '';
+            } else {
+                displayNameInput.value = user.displayName || '';
+            }
+        } catch (error) {
+            console.error("Erreur lors de la récupération Firestore :", error);
+        }
+    } else {
+        window.location.href = '../login.html'; // Redirige vers le login si non connecté
+    }
+});
+
+profileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    statusMsg.style.display = 'none';
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    try {
+        // Mise à jour de l'email si modifié
+        if (emailInput.value !== user.email) {
+            await updateEmail(user, emailInput.value);
+        }
+
+        // Mise à jour ou création du document utilisateur dans Firestore
+        const userRef = doc(db, "users", user.uid);
+        await setDoc(userRef, {
+            email: emailInput.value,
+            displayName: displayNameInput.value,
+            phone: phoneInput.value,
+            company: companyInput.value,
+            updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        showMessage("Profil mis à jour avec succès !");
+    } catch (error) {
+        console.error("Erreur de mise à jour :", error);
+        showMessage("Erreur lors de la mise à jour : " + error.message, true);
+    }
+});

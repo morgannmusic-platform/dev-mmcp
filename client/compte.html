@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Compte — Morgann Dev CP</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/client/account.css">
+</head>
+
+<body>
+
+    <main class="auth-container" style="max-width: 600px; margin: 2rem auto; width: 100%;">
+        <div class="auth-header">
+            <h1>Mon Compte</h1>
+            <p>Morgann Music Platforms</p>
+        </div>
+
+        <div id="status-msg"
+            style="display:none; padding: 0.75rem; margin-bottom: 1.25rem; border-radius: 6px; font-size: 0.9rem; font-weight: 500;">
+        </div>
+
+        <form id="profile-form" class="auth-form" style="display: flex; flex-direction: column; gap: 1.1rem;">
+            <div class="form-group">
+                <label style="font-size: 0.85rem; color: var(--text-muted);">Identifiant Unique (UID)</label>
+                <input type="text" id="uid" disabled
+                    style="width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.1); background: #1a1e1b; color: #888; cursor: not-allowed;">
+            </div>
+
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">Adresse Email</label>
+                <input type="email" id="email" required
+                    style="width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid var(--border); background: #121513; color: #fff;">
+            </div>
+
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">Nom / Prénom</label>
+                <input type="text" id="displayName" placeholder="Ex: Morgann Rachedi"
+                    style="width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid var(--border); background: #121513; color: #fff;">
+            </div>
+
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">Numéro de téléphone</label>
+                <input type="tel" id="phone" placeholder="+33 6 00 00 00 00"
+                    style="width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid var(--border); background: #121513; color: #fff;">
+            </div>
+
+            <div class="form-group">
+                <label style="font-size: 0.85rem; font-weight: 600;">Entreprise / Projet</label>
+                <input type="text" id="company" placeholder="Ex: MDCP"
+                    style="width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid var(--border); background: #121513; color: #fff;">
+            </div>
+
+            <button type="submit" class="btn-action"
+                style="margin-top: 0.5rem; cursor: pointer; border: none; text-align: center; padding: 0.75rem;">Mettre
+                à jour mon profil</button>
+        </form>
+    </main>
+
+    <script type="module" src="/assets/js/client/compte.js"></script>
+    <script src="/assets/navbars/accueil/navbar.js"></script>
+    <script src="/assets/footer/footer.js"></script>
+
+</body>
+
+</html>

@@ -4,9 +4,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Meta description obligatoire pour dicter à Google le résumé de la page -->
+    <meta name="description"
+        content="Morgann Dev CP est la branche de développement web et technologique de Morgann Music Platforms. Création de sites et solutions cloud sur-mesure.">
+
     <title>Morgann Dev CP — Agence de Développement Web & Solutions Sur-Mesure</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="apple-touch-icon" href="/assets/img/logos/iconapple2.png">
+
+    <!-- Balisage Schema.org JSON-LD pour imposer l'organigramme à Google -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Morgann Dev CP",
+      "url": "https://dev.mm-cp.uk",
+      "description": "Branche de développement web et technologique.",
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "Morgann Music Platforms"
+      }
+    }
+    </script>
 </head>
 
 <body>
@@ -25,9 +45,8 @@
         </div>
     </header>
 
-
-    <script src="assets/navbars/accueil/navbar.js"></script>
-    <script src="assets/footer/footer.js"></script>
+    <script src="/assets/navbars/accueil/navbar.js"></script>
+    <script src="/assets/footer/footer.js"></script>
 </body>
 
 </html>

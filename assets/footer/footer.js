@@ -1,5 +1,5 @@
 (async function () {
-    const FOOTER_HTML = 'assets/footer/footer.html';
+    const FOOTER_HTML = '/assets/footer/footer.html';
 
     async function loadFooterHTML() {
         try {
