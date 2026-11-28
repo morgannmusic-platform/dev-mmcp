@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Projets — Admin Morgann Music Platforms</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="../espace.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="projets.css">
+</head>
+
+<body>
+
+    <!-- Navbar Admin injectée -->
+    <div id="navbar-container"></div>
+
+    <div class="mdcp-app-layout">
+        <!-- Sidebar Admin injectée -->
+        <div id="sidebar-container"></div>
+
+        <!-- Contenu principal -->
+        <main class="mdcp-content">
+            <div class="welcome-banner">
+                <div class="banner-header">
+                    <div>
+                        <span class="admin-badge">Administration</span>
+                        <h1>Gestion des Projets</h1>
+                    </div>
+                    <button type="button" id="btn-open-create" class="btn-primary btn-create-project">
+                        + Créer un projet
+                    </button>
+                </div>
+                <p>Clique sur un projet pour accéder à sa fiche détaillée (<code>projet.html?id=...</code>).</p>
+            </div>
+
+            <!-- Barre de recherche & filtres -->
+            <div class="projects-toolbar">
+                <div class="search-input-wrap">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="search" id="search-projects"
+                        placeholder="Rechercher par nom de projet, client, email...">
+                </div>
+
+                <div class="filter-pills" id="status-filters">
+                    <button type="button" class="filter-pill active" data-status="all">Tous</button>
+                    <button type="button" class="filter-pill" data-status="en_attente">En attente</button>
+                    <button type="button" class="filter-pill" data-status="en_cours">En cours</button>
+                    <button type="button" class="filter-pill" data-status="termine">Terminés</button>
+                </div>
+            </div>
+
+            <!-- Liste des projets D1 -->
+            <div id="projects-list-container" class="projects-grid">
+                <div class="empty-state-box">Chargement des projets depuis D1...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- POP-UP : CRÉER UN PROJET -->
+    <div id="create-project-modal" class="mdcp-modal-overlay" aria-hidden="true">
+        <div class="mdcp-modal-dialog">
+            <div class="mdcp-modal-header">
+                <div>
+                    <span class="modal-tag">Nouveau dossier D1</span>
+                    <h2>Créer un projet</h2>
+                </div>
+                <button type="button" id="btn-close-modal" class="modal-close-btn" aria-label="Fermer">&times;</button>
+            </div>
+
+            <form id="create-project-form" class="mdcp-modal-body">
+                <!-- Ligne 1 : Nom & Compte client (table users) -->
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="proj-title">Nom du projet *</label>
+                        <input type="text" id="proj-title" required placeholder="Ex: Refonte Site Ville de Condrieu">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proj-user">Compte client (table users) *</label>
+                        <select id="proj-user" required>
+                            <option value="">Chargement des comptes...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Ligne 2 : Type de projet (tarifs.html) & Nombre de pages -->
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="proj-type">Type de projet</label>
+                        <select id="proj-type">
+                            <option value="landing">Landing Page (1 page)</option>
+                            <option value="vitrine">Site Vitrine Multi-pages</option>
+                            <option value="ecommerce">Boutique E-commerce</option>
+                            <option value="webapp">Application Web Métier</option>
+                            <option value="saas">Plateforme SaaS Complète</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proj-pages">Nombre de pages / écrans</label>
+                        <input type="number" id="proj-pages" min="1" max="200" value="1">
+                    </div>
+                </div>
+
+                <!-- Ligne 3 : Temps de travail & Tarif -->
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="proj-worktime">Temps de travail environ *</label>
+                        <input type="text" id="proj-worktime" required placeholder="Ex: 36 h (~4,8 j)">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proj-budget">Tarif création HT (€) *</label>
+                        <input type="number" id="proj-budget" step="1" min="0" required placeholder="3680">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proj-maint">Maintenance (€/mois)</label>
+                        <input type="number" id="proj-maint" step="1" min="0" value="28">
+                    </div>
+                </div>
+
+                <!-- Tarifs préférentiels (Association 1901 / Ville de Condrieu) -->
+                <div class="form-group">
+                    <label>Tarif préférentiel appliqué (recalcule automatiquement le tarif)</label>
+                    <div class="discount-selector">
+                        <label class="radio-pill">
+                            <input type="radio" name="proj-discount" value="" checked>
+                            <span>Tarif standard</span>
+                        </label>
+                        <label class="radio-pill">
+                            <input type="radio" name="proj-discount" value="asso1901">
+                            <span>Association loi 1901 (-90 %)</span>
+                        </label>
+                        <label class="radio-pill">
+                            <input type="radio" name="proj-discount" value="condrieu">
+                            <span>Ville de Condrieu (-75 %)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Options / Connecteurs issus de tarifs.html -->
+                <div class="form-group">
+                    <div class="options-label-bar">
+                        <label>Options & Connecteurs du projet (tarifs.html)</label>
+                        <span id="selected-options-count" class="options-counter">0 sélectionnée</span>
+                    </div>
+                    <input type="search" id="modal-option-search" class="modal-mini-search"
+                        placeholder="Filtrer les options (Stripe, Auth, IA, R2, SEO...)">
+                    <div id="modal-options-grid" class="modal-options-grid"></div>
+                </div>
+
+                <!-- Description / Notes -->
+                <div class="form-group">
+                    <label for="proj-description">Description / Cahier des charges (optionnel)</label>
+                    <textarea id="proj-description" rows="2"
+                        placeholder="Notes techniques, objectifs, délais convenus avec le client..."></textarea>
+                </div>
+
+                <div class="mdcp-modal-footer">
+                    <button type="button" id="btn-cancel-modal" class="btn-secondary">Annuler</button>
+                    <button type="submit" id="btn-submit-project" class="btn-primary">Enregistrer le projet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="admin-layout.js"></script>
+    <script type="module" src="projets.js"></script>
+</body>
+
+</html>

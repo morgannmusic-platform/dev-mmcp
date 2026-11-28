@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Projets — Espace Client Morgann Music Platforms</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="espace.css">
+    <link rel="stylesheet" href="projets.css">
+</head>
+
+<body>
+
+    <!-- Navbar Client injectée -->
+    <div id="navbar-container"></div>
+
+    <div class="mdcp-app-layout">
+        <!-- Sidebar Client injectée -->
+        <div id="sidebar-container"></div>
+
+        <!-- Contenu principal -->
+        <main class="mdcp-content">
+            <div class="welcome-banner">
+                <h1>Mes Projets</h1>
+                <p>Retrouve l'ensemble de tes projets en cours et terminés. Clique sur un projet pour consulter son
+                    détail.</p>
+            </div>
+
+            <!-- Liste des projets du client -->
+            <div id="client-projects-list" class="client-projects-grid">
+                <div class="client-empty-box">Chargement de tes projets...</div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="layout.js"></script>
+    <script type="module" src="projets.js"></script>
+</body>
+
+</html>

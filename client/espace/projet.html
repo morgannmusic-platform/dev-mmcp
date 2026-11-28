@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détail de mon Projet — Morgann Music Platforms</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="espace.css">
+    <link rel="stylesheet" href="projet.css">
+</head>
+
+<body>
+
+    <!-- Navbar Client injectée -->
+    <div id="navbar-container"></div>
+
+    <div class="mdcp-app-layout">
+        <!-- Sidebar Client injectée -->
+        <div id="sidebar-container"></div>
+
+        <!-- Contenu principal -->
+        <main class="mdcp-content">
+            <!-- Bannière en-tête -->
+            <div class="welcome-banner">
+                <div class="banner-header">
+                    <div>
+                        <a href="projets.html" class="back-link">← Retour à mes projets</a>
+                        <h1 id="project-main-title">Chargement de ton projet...</h1>
+                    </div>
+                    <span id="project-status-badge" class="client-status-pill">En cours</span>
+                </div>
+                <p id="project-subtitle">Suivi en temps réel de l'avancement, des livrables et de tes fichiers.</p>
+            </div>
+
+            <!-- 1. AVANCEMENT & LIENS RAPIDES (LECTURE SEULE) -->
+            <div class="two-cols-grid">
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <h2>Avancement du projet</h2>
+                        <span class="progress-badge" id="progress-value-badge">0 %</span>
+                    </div>
+                    <div class="client-progress-track">
+                        <div class="client-progress-fill" id="client-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="slider-ticks">
+                        <span>0 % (Démarrage)</span>
+                        <span>50 % (Développement)</span>
+                        <span>100 % (Livré)</span>
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <h2>Dépôt & Accès en ligne</h2>
+                    </div>
+                    <div id="github-box" class="readonly-link-box">
+                        <span class="empty-mini">Aucun dépôt GitHub public associé pour le moment.</span>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 2. VERSIONS EN LIGNE & JOURNAL DE DÉVELOPPEMENT (DEVLOG) -->
+            <div class="two-cols-grid">
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <h2>Versions & Liens de démonstration</h2>
+                    </div>
+                    <div id="versions-list" class="items-stack-list"></div>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <h2>Journal de développement (Devlog)</h2>
+                    </div>
+                    <div id="devlogs-list" class="items-stack-list"></div>
+                </section>
+            </div>
+
+            <!-- 3. ENVOYER DES FICHIERS OU ÉCRIRE UN TEXTE (CONVERTI EN .TXT) -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <div>
+                        <h2>Mes fichiers & Esquisses envoyés</h2>
+                        <p class="panel-sub">Importe tes esquisses, maquettes, logos, fichiers .txt ou rédige
+                            directement une note qui sera convertie en fichier .txt.</p>
+                    </div>
+                    <label class="btn-primary btn-upload-label">
+                        <input type="file" id="upload-client-file" multiple hidden>
+                        + Envoyer un fichier
+                    </label>
+                </div>
+
+                <!-- Bloc rédaction de texte -> conversion automatique en .txt -->
+                <form id="form-text-to-txt" class="txt-composer-box">
+                    <div class="txt-composer-top">
+                        <strong>Écrire une note / cahier des charges (converti automatiquement en .txt)</strong>
+                        <input type="text" id="txt-file-title" placeholder="Nom du fichier (ex: idees-page-accueil)"
+                            required>
+                    </div>
+                    <textarea id="txt-file-content" rows="3" required
+                        placeholder="Écris ton texte, tes consignes, tes modifications souhaitées ici... Il sera enregistré en fichier .txt dans ton projet."></textarea>
+                    <div class="txt-composer-footer">
+                        <span class="txt-hint">Sera enregistré au format <code>.txt</code> dans ton dossier
+                            projet</span>
+                        <button type="submit" id="btn-send-txt" class="btn-primary btn-sm-action">
+                            Convertir en .txt et envoyer
+                        </button>
+                    </div>
+                </form>
+
+                <div id="files-client_file" class="files-grid" style="margin-top: 1.25rem;"></div>
+            </section>
+
+            <!-- 4. CAPTURES D'ÉCRAN DE L'APPLICATION -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <div>
+                        <h2>Aperçus & Captures d'écran</h2>
+                        <p class="panel-sub">Visualise et télécharge les aperçus de ton application.</p>
+                    </div>
+                </div>
+                <div id="files-screenshot" class="screenshots-grid"></div>
+            </section>
+
+            <!-- 5. FICHIERS DE L'APPLICATION (LIVRABLES) -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <div>
+                        <h2>Livrables & Fichiers de l'application</h2>
+                        <p class="panel-sub">Fichiers finaux, archives et documents mis à disposition par Morgann Dev
+                            CP.</p>
+                    </div>
+                </div>
+                <div id="files-app_folder" class="files-grid"></div>
+            </section>
+
+            <!-- 6. TOUTES LES INFORMATIONS DU PROJET (LECTURE SEULE) -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <div>
+                        <h2>Informations détaillées du projet</h2>
+                        <p class="panel-sub" id="info-created-at">Récapitulatif contractuel et technique</p>
+                    </div>
+                </div>
+
+                <div class="project-infos-grid">
+                    <div class="info-item">
+                        <span class="info-label">Type de projet</span>
+                        <strong id="info-project-type">—</strong>
+                        <small id="info-pages-count">—</small>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Temps de travail estimé</span>
+                        <strong id="info-worktime">—</strong>
+                        <small id="info-discount">Tarif standard</small>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Budget création HT</span>
+                        <strong id="info-budget">— €</strong>
+                        <small id="info-maint">Maintenance : — €/mois</small>
+                    </div>
+                </div>
+
+                <div class="info-description-box" style="margin-top: 1.15rem;">
+                    <span class="info-label">Description & Cahier des charges</span>
+                    <p id="info-description">—</p>
+                </div>
+
+                <div style="margin-top: 1.15rem;">
+                    <span class="info-label" style="display: block; margin-bottom: 0.5rem;">Options & Connecteurs inclus
+                        :</span>
+                    <div id="info-options-tags" class="options-tags-wrap"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALE VISUALISEUR DE FICHIER INTÉGRÉ -->
+    <div id="file-viewer-modal" class="mdcp-modal-overlay" aria-hidden="true">
+        <div class="viewer-dialog">
+            <div class="mdcp-modal-header">
+                <h2 id="viewer-file-title">Aperçu du fichier</h2>
+                <div class="viewer-header-actions">
+                    <button type="button" id="viewer-download-btn" class="btn-primary btn-sm-action">
+                        Télécharger
+                    </button>
+                    <button type="button" id="viewer-close-btn" class="modal-close-btn">&times;</button>
+                </div>
+            </div>
+            <div id="viewer-body" class="viewer-body"></div>
+        </div>
+    </div>
+
+    <script type="module" src="layout.js"></script>
+    <script type="module" src="projet.js"></script>
+</body>
+
+</html>

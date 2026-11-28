@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détail du Projet — Admin Morgann Music Platforms</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="../espace.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="projet.css">
+</head>
+
+<body>
+
+    <!-- Navbar Admin injectée -->
+    <div id="navbar-container"></div>
+
+    <div class="mdcp-app-layout">
+        <!-- Sidebar Admin injectée -->
+        <div id="sidebar-container"></div>
+
+        <!-- Contenu principal -->
+        <main class="mdcp-content">
+            <!-- Bannière en-tête -->
+            <div class="welcome-banner">
+                <div class="banner-header">
+                    <div>
+                        <a href="projets.html" class="back-link">← Retour aux projets</a>
+                        <h1 id="project-main-title">Chargement du projet...</h1>
+                    </div>
+                    <div class="banner-actions">
+                        <select id="project-status-select" class="status-select">
+                            <option value="en_attente">En attente</option>
+                            <option value="en_cours">En cours</option>
+                            <option value="termine">Terminé</option>
+                        </select>
+                        <button type="button" id="btn-save-general" class="btn-primary btn-save-top">
+                            Enregistrer
+                        </button>
+                    </div>
+                </div>
+                <p id="project-client-subtitle">Client : —</p>
+            </div>
+
+            <!-- 1. CURSEUR D'AVANCEMENT & REPO GITHUB -->
+            <div class="two-cols-grid">
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <h2>Avancement du projet</h2>
+                        <span class="progress-badge" id="progress-value-badge">0 %</span>
+                    </div>
+                    <input type="range" id="project-progress-slider" min="0" max="100" value="0"
+                        class="mdcp-slider-range">
+                    <div class="slider-ticks">
+                        <span>0 % (Démarrage)</span>
+                        <span>50 % (Développement)</span>
+                        <span>100 % (Livré)</span>
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <h2>Dépôt GitHub</h2>
+                        <a id="github-open-link" href="#" target="_blank" rel="noopener" class="mini-pill-link"
+                            style="display: none;">
+                            Ouvrir le repo ↗
+                        </a>
+                    </div>
+                    <div class="inline-input-group">
+                        <input type="url" id="project-github-input" placeholder="https://github.com/MorgannMusic/...">
+                        <button type="button" id="btn-save-github" class="btn-primary btn-sm-action">OK</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 2. VERSIONS DE L'APPLICATION & DEVLOG -->
+            <div class="two-cols-grid">
+                <!-- Versions associées à une URL -->
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <h2>Versions de l'application</h2>
+                    </div>
+
+                    <form id="form-add-version" class="stack-form">
+                        <div class="form-row-2">
+                            <input type="text" id="ver-number" required placeholder="Version (ex: v1.0.0)">
+                            <input type="url" id="ver-url" required
+                                placeholder="URL associée (ex: https://app.mm-cp.uk)">
+                        </div>
+                        <div class="inline-input-group">
+                            <input type="text" id="ver-notes" placeholder="Note rapide de version (optionnel)">
+                            <button type="submit" class="btn-primary btn-sm-action">+ Ajouter</button>
+                        </div>
+                    </form>
+
+                    <div id="versions-list" class="items-stack-list"></div>
+                </section>
+
+                <!-- Devlog -->
+                <section class="panel-card">
+                    <div class="panel-header">
+                        <h2>Devlog & Journal technique</h2>
+                    </div>
+
+                    <form id="form-add-devlog" class="stack-form">
+                        <input type="text" id="devlog-title" required
+                            placeholder="Titre de l'entrée (ex: Intégration Stripe Checkout)">
+                        <textarea id="devlog-content" rows="2" required
+                            placeholder="Détails des modifications, bugs corrigés, tâches effectuées..."></textarea>
+                        <button type="submit" class="btn-primary btn-sm-action align-self-end">+ Publier au
+                            Devlog</button>
+                    </form>
+
+                    <div id="devlogs-list" class="items-stack-list"></div>
+                </section>
+            </div>
+
+            <!-- 3. COMPTES & IDENTIFIANTS DU PROJET (Cloudflare, Brevo, Firebase...) -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <h2>Comptes & Accès techniques (Cloudflare, Brevo, Firebase...)</h2>
+                </div>
+
+                <form id="form-add-account" class="account-form-grid">
+                    <input type="text" id="acc-service" required
+                        placeholder="Service (ex: Cloudflare, Brevo, Firebase)">
+                    <input type="text" id="acc-email" required placeholder="Adresse mail / Identifiant">
+                    <input type="text" id="acc-password" required placeholder="Mot de passe / Clé">
+                    <input type="text" id="acc-desc" placeholder="Description / Rôle du compte">
+                    <button type="submit" class="btn-primary btn-sm-action">+ Ajouter</button>
+                </form>
+
+                <div id="accounts-list" class="accounts-grid"></div>
+            </section>
+
+            <!-- 4. FICHIERS R2 (Dossier Application, Fichiers Client, Captures d'écran) -->
+            <!-- A. Dossier de l'application -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <div>
+                        <h2>Dossier de l'application</h2>
+                        <p class="panel-sub">Archives sources, builds, livrables techniques stockés sur R2.</p>
+                    </div>
+                    <label class="btn-primary btn-upload-label">
+                        <input type="file" id="upload-app-folder" multiple hidden>
+                        + Importer des fichiers
+                    </label>
+                </div>
+                <div id="files-app_folder" class="files-grid"></div>
+            </section>
+
+            <!-- B. Fichiers fournis par le client -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <div>
+                        <h2>Fichiers fournis par le client</h2>
+                        <p class="panel-sub">Logos, chartes graphiques, textes, cahier des charges, justificatifs.</p>
+                    </div>
+                    <label class="btn-primary btn-upload-label">
+                        <input type="file" id="upload-client-file" multiple hidden>
+                        + Importer des fichiers
+                    </label>
+                </div>
+                <div id="files-client_file" class="files-grid"></div>
+            </section>
+
+            <!-- C. Captures d'écran de l'application -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <div>
+                        <h2>Captures d'écran de l'application</h2>
+                        <p class="panel-sub">Aperçus UI, maquettes et captures des écrans terminés.</p>
+                    </div>
+                    <label class="btn-primary btn-upload-label">
+                        <input type="file" id="upload-screenshot" accept="image/*" multiple hidden>
+                        + Importer des captures
+                    </label>
+                </div>
+                <div id="files-screenshot" class="screenshots-grid"></div>
+            </section>
+
+            <!-- 5. TOUTES LES INFOS DU PROJET (100 % ÉDITABLE) -->
+            <section class="panel-card full-section">
+                <div class="panel-header">
+                    <div>
+                        <h2>Toutes les informations du projet</h2>
+                        <p class="panel-sub" id="info-created-at">Modifie librement chaque paramètre du dossier.</p>
+                    </div>
+                    <button type="button" id="btn-save-infos" class="btn-primary btn-sm-action">
+                        Enregistrer toutes les infos
+                    </button>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="edit-title">Nom du projet</label>
+                        <input type="text" id="edit-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-user-uid">Compte client assigné</label>
+                        <select id="edit-user-uid"></select>
+                    </div>
+                </div>
+
+                <div class="form-row-3" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label for="edit-project-type">Type de projet</label>
+                        <select id="edit-project-type">
+                            <option value="landing">Landing Page (1 page)</option>
+                            <option value="vitrine">Site Vitrine Multi-pages</option>
+                            <option value="ecommerce">Boutique E-commerce</option>
+                            <option value="webapp">Application Web Métier</option>
+                            <option value="saas">Plateforme SaaS Complète</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-pages-count">Nombre de pages / écrans</label>
+                        <input type="number" id="edit-pages-count" min="1" max="200">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-discount">Tarif préférentiel</label>
+                        <select id="edit-discount">
+                            <option value="">Tarif standard</option>
+                            <option value="asso1901">Association loi 1901 (-90 %)</option>
+                            <option value="condrieu">Ville de Condrieu (-75 %)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-3" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label for="edit-worktime">Temps de travail estimé</label>
+                        <input type="text" id="edit-worktime">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-budget">Tarif création HT (€)</label>
+                        <input type="number" id="edit-budget" step="1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-maint">Maintenance (€/mois)</label>
+                        <input type="number" id="edit-maint" step="1" min="0">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label for="edit-description">Description & Cahier des charges</label>
+                    <textarea id="edit-description" rows="3"></textarea>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Options & Connecteurs retenus (cocher / décocher pour modifier)</label>
+                    <div id="edit-options-grid" class="edit-options-grid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALE VISUALISEUR DE FICHIER INTÉGRÉ -->
+    <div id="file-viewer-modal" class="mdcp-modal-overlay" aria-hidden="true">
+        <div class="viewer-dialog">
+            <div class="mdcp-modal-header">
+                <h2 id="viewer-file-title">Aperçu du fichier</h2>
+                <div class="viewer-header-actions">
+                    <button type="button" id="viewer-download-btn" class="btn-primary btn-sm-action">
+                        Télécharger
+                    </button>
+                    <button type="button" id="viewer-close-btn" class="modal-close-btn">&times;</button>
+                </div>
+            </div>
+            <div id="viewer-body" class="viewer-body"></div>
+        </div>
+    </div>
+
+    <script type="module" src="admin-layout.js"></script>
+    <script type="module" src="projet.js"></script>
+</body>
+
+</html>

@@ -4,153 +4,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administration — Morgann Dev CP</title>
-    <style>
-        :root {
-            --bg: #121513;
-            --card-bg: #1a201c;
-            --sage: #88a795;
-            --gold: #d4af37;
-            --text: #e2e8f0;
-            --text-muted: #94a3b8;
-            --border: rgba(136, 167, 149, 0.2);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: system-ui, -apple-system, sans-serif;
-            display: flex;
-            min-height: 100vh;
-        }
-
-        .sidebar {
-            width: 250px;
-            background: var(--card-bg);
-            border-right: 1px solid var(--border);
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .sidebar-brand {
-            font-weight: 700;
-            color: var(--sage);
-            margin-bottom: 1.5rem;
-            font-size: 1.1rem;
-        }
-
-        .sidebar-item {
-            padding: 0.75rem 1rem;
-            color: var(--text-muted);
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        .sidebar-item:hover,
-        .sidebar-item.active {
-            background: rgba(136, 167, 149, 0.15);
-            color: var(--text);
-        }
-
-        .main-content {
-            flex: 1;
-            padding: 2rem;
-            overflow-y: auto;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        input,
-        select,
-        textarea {
-            width: 100%;
-            background: #121513;
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 0.6rem;
-            border-radius: 6px;
-            margin-top: 0.25rem;
-            margin-bottom: 1rem;
-        }
-
-        button {
-            background: var(--sage);
-            color: #121513;
-            border: none;
-            padding: 0.6rem 1.2rem;
-            font-weight: 600;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            opacity: 0.9;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-
-        th,
-        td {
-            text-align: left;
-            padding: 0.75rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        .progress-bar {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            height: 8px;
-            width: 100%;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            background: var(--sage);
-            height: 100%;
-        }
-    </style>
+    <title>Administration — Morgann Music Platforms</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="../espace.css">
+    <link rel="stylesheet" href="admin.css">
 </head>
 
 <body>
 
-    <aside class="sidebar">
-        <div class="sidebar-brand">MDCP Admin</div>
-        <a href="#/demandes" class="sidebar-item">Demandes</a>
-        <a href="#/projets" class="sidebar-item">Projets</a>
-        <a href="#/creer-projet" class="sidebar-item">+ Nouveau Projet</a>
-        <a href="#/emails" class="sidebar-item">Envoyer Email</a>
-    </aside>
+    <!-- Navbar Admin injectée -->
+    <div id="navbar-container"></div>
 
-    <main id="app-view" class="main-content">
-        <!-- Vues injectées dynamiquement -->
-    </main>
+    <div class="mdcp-app-layout">
+        <!-- Sidebar Admin injectée -->
+        <div id="sidebar-container"></div>
 
-    <script type="module" src="admin.js"></script>
+        <!-- Contenu principal Admin -->
+        <main class="mdcp-content">
+            <div class="welcome-banner admin-banner">
+                <div class="banner-header">
+                    <div>
+                        <span class="admin-badge">Panneau Administrateur</span>
+                        <h1>Console de gestion</h1>
+                    </div>
+                    <a href="../espace/index.html" class="btn-secondary btn-sm">Voir l'espace client</a>
+                </div>
+                <p>Pilote les projets clients, génère des devis, gère les factures Stripe et administre les fichiers
+                    Cloud de Morgann Music Platforms.</p>
+            </div>
+
+            <!-- Statistiques rapides (prêtes à être hydratées par ton API D1/Worker) -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Projets actifs</span>
+                    <strong class="stat-value" id="stat-projects">—</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Devis en attente</span>
+                    <strong class="stat-value" id="stat-quotes">—</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Clients inscrits</span>
+                    <strong class="stat-value" id="stat-clients">—</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Revenus du mois</span>
+                    <strong class="stat-value" id="stat-revenue">— €</strong>
+                </div>
+            </div>
+
+            <!-- Modules d'administration -->
+            <h2 class="section-subtitle">Outils d'administration</h2>
+            <div class="dashboard-grid">
+                <a href="projets.html" class="dashboard-card">
+                    <div class="card-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                        </svg>
+                    </div>
+                    <h3>Gestion des Projets</h3>
+                    <p>Créer, assigner et mettre à jour l'avancement des projets clients.</p>
+                </a>
+
+                <a href="clients.html" class="dashboard-card">
+                    <div class="card-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <h3>Utilisateurs & Clients</h3>
+                    <p>Consulter les comptes Firebase, rôles et coordonnées des clients.</p>
+                </a>
+
+                <a href="paiement.html" class="dashboard-card">
+                    <div class="card-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+                        </svg>
+                    </div>
+                    <h3>Devis & Facturation</h3>
+                    <p>Émettre des devis sur-mesure, liens Stripe et suivre les encaissements.</p>
+                </a>
+
+                <a href="stockage.html" class="dashboard-card">
+                    <div class="card-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2" />
+                        </svg>
+                    </div>
+                    <h3>Stockage Cloud (R2)</h3>
+                    <p>Gérer les livrables, contrats PDF et dossiers partagés dans le Finder.</p>
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="admin-layout.js"></script>
 </body>
 
 </html>

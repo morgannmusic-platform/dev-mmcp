@@ -10,3 +10,7 @@ routes = [
 binding = "DB"
 database_name = "mdcp-db"
 database_id = "d760aa39-c88b-4f11-b2ea-566528e653e8"
+
+[[r2_buckets]]
+binding = "PROJECTS_R2"
+bucket_name = "mdcp-projects-files"

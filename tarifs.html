@@ -4,54 +4,1940 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tarifs — MDCP</title>
+    <title>Tarifs & Simulateur de Devis — MDCP</title>
     <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 
 <body>
 
     <main class="container">
-        <section id="tarifs">
-            <h2>Tarifs & Offres de Lancement</h2>
-            <div class="grid">
-                <div class="card">
-                    <h3>Pack Start</h3>
-                    <p>Vitrine & Landing Page</p>
-                    <div class="price-tag">149 € <span>299 €</span></div>
-                    <ul>
-                        <li>1 à 3 pages réactives</li>
-                        <li>Formulaire de contact</li>
-                        <li>Hébergement Cloudflare haute vitesse</li>
-                        <li>Livré en 3 à 5 jours ouvrés</li>
-                    </ul>
+        <!-- SECTION CONFIGURATEUR DE DEVIS SUR-MESURE -->
+        <section id="configurateur" class="mdcp-configurator">
+            <div class="config-header">
+                <h2>Simulateur de Devis Sur-Mesure</h2>
+                <p class="config-subtitle">Estimez le coût de développement (développeur indépendant, configuration
+                    Cloud et marge technique) ainsi que la maintenance mensuelle associée.</p>
+            </div>
+
+            <div class="config-layout">
+                <!-- COLONNE GAUCHE : ÉTAPES -->
+                <div class="config-steps">
+
+                    <!-- ÉTAPE 1 : TYPE DE PROJET -->
+                    <div class="config-block">
+                        <div class="step-badge">
+                            <span class="step-num">1</span>
+                            <span>Type de projet</span>
+                        </div>
+                        <div class="project-types-grid" id="project-types-container"></div>
+                    </div>
+
+                    <!-- ÉTAPE 2 : ARCHITECTURE & NOMBRE DE PAGES -->
+                    <div class="config-block">
+                        <div class="step-badge">
+                            <span class="step-num">2</span>
+                            <span>Architecture & Nombre de pages</span>
+                        </div>
+                        <p class="step-hint" id="pages-rule-hint"></p>
+                        <div id="pages-selector-container"></div>
+                    </div>
+
+                    <!-- ÉTAPE 3 : CONNECTEURS & FONCTIONNALITÉS -->
+                    <div class="config-block">
+                        <div class="step-badge">
+                            <span class="step-num">3</span>
+                            <span>Connecteurs & Fonctionnalités techniques</span>
+                        </div>
+
+                        <!-- BARRE DE RECHERCHE -->
+                        <div class="connector-search-bar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="search" id="connector-search-input"
+                                placeholder="Rechercher un connecteur (Stripe, Auth, IA, Cloudflare, Blog, API...)"
+                                autocomplete="off">
+                            <span class="search-count" id="connector-count-badge">20 disponibles</span>
+                        </div>
+
+                        <div class="connectors-grid" id="connectors-container"></div>
+                    </div>
+
                 </div>
-                <div class="card">
-                    <h3>Pack Pro</h3>
-                    <p>Application & Multi-pages</p>
-                    <div class="price-tag">399 € <span>599 €</span></div>
-                    <ul>
-                        <li>Jusqu'à 6 pages</li>
-                        <li>Intégrations d'API & bases de données</li>
-                        <li>Interface sur-mesure & authentification</li>
-                        <li>Livré en 7 à 10 jours ouvrés</li>
-                    </ul>
-                </div>
-                <div class="card">
-                    <h3>Sur-Mesure</h3>
-                    <p>Infrastructure Complexe</p>
-                    <div class="price-tag">À partir de 699 €</div>
-                    <ul>
-                        <li>Développement d'outils spécifiques / SaaS</li>
-                        <li>Cahier des charges personnalisé</li>
-                        <li>Support et suivi prioritaire</li>
-                    </ul>
-                </div>
+
+                <!-- COLONNE DROITE : RÉCAPITULATIF -->
+                <aside class="config-summary-wrapper">
+                    <div class="card summary-card">
+                        <div class="summary-header">
+                            <span class="summary-tag">Simulation développeur seul</span>
+                            <h3 id="summary-title">Devis estimatif — Landing Page</h3>
+                        </div>
+
+                        <div class="summary-lines">
+                            <div class="summary-row">
+                                <span id="summary-pages-label">Pages & Intégration UI (1 page)</span>
+                                <strong id="summary-pages-price">450 €</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Config. Comptes (Cloudflare, DNS, API)</span>
+                                <strong id="summary-setup-price">650 €</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Connecteurs (Setup fixe)</span>
+                                <strong id="summary-connectors-price">240 €</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span id="summary-labor-label">Dev + marge (36 h × 65 €/h)</span>
+                                <strong id="summary-labor-price">2 340 €</strong>
+                            </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-row meta-row">
+                                <span>Charge totale estimée</span>
+                                <span id="summary-dev-time">36 h (~4,8 j)</span>
+                            </div>
+                        </div>
+
+                        <!-- BOUTONS TARIFS PRÉFÉRENTIELS -->
+                        <div class="discount-pills-wrapper">
+                            <small class="discount-label">Tarifs préférentiels (sur justificatif) :</small>
+                            <div class="discount-buttons-grid">
+                                <button type="button" class="discount-btn" data-discount="asso1901">
+                                    <span class="discount-btn-title">Association loi 1901</span>
+                                    <span class="discount-btn-badge">-90 %</span>
+                                </button>
+                                <button type="button" class="discount-btn" data-discount="condrieu">
+                                    <span class="discount-btn-title">Ville de Condrieu</span>
+                                    <span class="discount-btn-badge">-75 %</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- TOTAL CRÉATION -->
+                        <div class="summary-total-box">
+                            <div>
+                                <span>Création du projet (HT)</span>
+                                <small class="total-sub-note" id="summary-discount-note">Paiement à la livraison /
+                                    jalons</small>
+                            </div>
+                            <div class="total-price-stack">
+                                <span class="price-old" id="summary-total-old" style="display: none;">3 680 €</span>
+                                <div class="price-tag" id="summary-total-price">3 680 €</div>
+                            </div>
+                        </div>
+
+                        <!-- ENCART MAINTENANCE MENSUELLE TRÈS VISIBLE -->
+                        <div class="summary-maintenance-box">
+                            <div class="maint-top">
+                                <span class="maint-badge">Maintenance & Suivi</span>
+                                <div class="maint-price-stack">
+                                    <span class="maint-old" id="summary-maint-old" style="display: none;">28 €</span>
+                                    <strong class="maint-price" id="summary-maint-price">28 €<span>/mois</span></strong>
+                                </div>
+                            </div>
+                            <p class="maint-desc" id="summary-maint-detail">
+                                Base One-Page (20 €/mois) + suivi des 3 connecteurs actifs (mises à jour, sécurité,
+                                monitoring).
+                            </p>
+                        </div>
+
+                        <div class="summary-active-list">
+                            <small>Inclus dans cette simulation :</small>
+                            <ul id="summary-included-list"></ul>
+                        </div>
+
+                        <div class="summary-actions">
+                            <button type="button" id="btn-download-pdf" class="btn-primary">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                <span>Télécharger le devis PDF</span>
+                            </button>
+                            <button type="button" id="btn-copy-quote" class="btn-secondary">
+                                <span id="btn-copy-text">Copier le résumé texte</span>
+                            </button>
+                            <button type="button" id="btn-reset-quote" class="btn-link-reset">
+                                Réinitialiser ce projet
+                            </button>
+                        </div>
+
+                        <!-- MENTION FRAIS TIERS & QUOTAS GRATUITS -->
+                        <div class="summary-disclaimer">
+                            <p>
+                                💳 <strong>Frais externes & Quotas gratuits :</strong> Les commissions et abonnements
+                                des services tiers (Stripe, API IA, envoi d'emails, nom de domaine...) ne sont pas
+                                inclus dans ce tarif. Nous privilégions les plateformes offrant les <strong>quotas
+                                    gratuits les plus élevés</strong> (Cloudflare, etc.) pour démarrer à 0 € d'infra,
+                                mais <strong>en cas d'explosion de votre trafic ou de votre projet</strong>, les
+                                dépassements de quotas seront à payer directement auprès des prestataires.
+                            </p>
+                            <p style="margin-top: 0.5rem;">
+                                ⚠️ <strong>Prix approximatif :</strong> Cette simulation est purement indicative. Seul
+                                un professionnel pourra établir un devis réel et définitif après étude de votre cahier
+                                des charges.
+                            </p>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </section>
+
+        <style>
+            /* --- INTÉGRATION DESIGN SYSTEM MDCP (ALIGNÉ SUR style.css) --- */
+            .mdcp-configurator {
+                --cfg-surface: rgba(254, 255, 242, 0.39);
+                --cfg-surface-hover: rgba(254, 255, 242, 0.65);
+                --cfg-surface-active: rgba(233, 255, 236, 0.82);
+                --cfg-border: rgba(136, 167, 149, 0.45);
+                --cfg-accent: #003108;
+                --cfg-accent-light: #a3bcb7;
+                --cfg-text: #1a201c;
+                --cfg-heading: #121513;
+                --cfg-muted: #334155;
+                --cfg-shadow: 0 8px 24px #00310829;
+                --cfg-shadow-hover: 0 8px 32px #0031084d;
+                --cfg-radius: 30px;
+
+                padding-top: 1rem;
+                color: var(--cfg-text);
+            }
+
+            .config-header {
+                margin-bottom: 2.5rem;
+            }
+
+            .config-header h2 {
+                font-size: 2.1rem;
+                font-weight: 800;
+            }
+
+            .config-subtitle {
+                color: var(--cfg-muted);
+                margin-top: 0.4rem;
+                font-size: 1.05rem;
+            }
+
+            .config-layout {
+                display: grid;
+                grid-template-columns: 1fr 405px;
+                gap: 2rem;
+                align-items: start;
+            }
+
+            @media (max-width: 1024px) {
+                .config-layout {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .config-block {
+                margin-bottom: 2.75rem;
+            }
+
+            /* Pastilles numérotées */
+            .step-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.75rem;
+                font-weight: 700;
+                font-size: 1.05rem;
+                color: var(--cfg-heading);
+                margin-bottom: 1.25rem;
+                padding: 0.45rem 1.2rem 0.45rem 0.5rem;
+                background: var(--cfg-surface);
+                border: 1px solid var(--cfg-border);
+                border-radius: 50px;
+                backdrop-filter: blur(8px);
+                box-shadow: 0 4px 14px #0031081a;
+            }
+
+            .step-num {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                background: var(--cfg-accent);
+                color: var(--cfg-accent-light);
+                font-size: 0.9rem;
+                font-weight: 700;
+            }
+
+            .step-hint {
+                font-size: 0.9rem;
+                color: var(--cfg-muted);
+                margin: -0.35rem 0 1.1rem 0;
+            }
+
+            /* Étape 1 : Types de projet */
+            .project-types-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+                gap: 1rem;
+            }
+
+            .type-card {
+                background: var(--cfg-surface);
+                border: 2px solid var(--cfg-border);
+                border-radius: var(--cfg-radius);
+                padding: 1.35rem;
+                cursor: pointer;
+                transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                backdrop-filter: blur(8px);
+                box-shadow: var(--cfg-shadow);
+            }
+
+            .type-card:hover {
+                background: var(--cfg-surface-hover);
+                transform: translateY(-4px);
+                box-shadow: var(--cfg-shadow-hover);
+            }
+
+            .type-card.active {
+                border-color: var(--cfg-accent);
+                background: var(--cfg-surface-active);
+                box-shadow: 0 8px 28px #00310847;
+            }
+
+            .type-card h4 {
+                margin: 0 0 0.4rem 0;
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: var(--cfg-heading);
+            }
+
+            .type-card p {
+                margin: 0 0 1rem 0;
+                font-size: 0.84rem;
+                color: var(--cfg-muted);
+                line-height: 1.45;
+            }
+
+            .type-meta-footer {
+                display: flex;
+                flex-direction: column;
+                gap: 0.35rem;
+                align-items: flex-start;
+            }
+
+            .type-price-badge {
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: var(--cfg-accent-light);
+                background: var(--cfg-accent);
+                padding: 0.32rem 0.85rem;
+                border-radius: 50px;
+            }
+
+            .type-duration-note {
+                font-size: 0.76rem;
+                font-weight: 600;
+                color: var(--cfg-accent);
+            }
+
+            /* Étape 2 : Pages */
+            .pages-locked-box,
+            .custom-pages-box {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                background: var(--cfg-surface);
+                border: 1px solid var(--cfg-border);
+                border-radius: 24px;
+                padding: 1.15rem 1.4rem;
+                backdrop-filter: blur(8px);
+                box-shadow: var(--cfg-shadow);
+            }
+
+            .custom-pages-box label,
+            .pages-locked-box strong {
+                font-weight: 700;
+                font-size: 0.95rem;
+                color: var(--cfg-heading);
+            }
+
+            .pages-pills-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+                gap: 0.85rem;
+            }
+
+            .page-pill {
+                background: var(--cfg-surface);
+                border: 2px solid var(--cfg-border);
+                border-radius: 20px;
+                padding: 0.9rem 1.05rem;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                text-align: left;
+                font-family: inherit;
+                color: var(--cfg-heading);
+                backdrop-filter: blur(8px);
+                box-shadow: 0 4px 14px #0031081a;
+            }
+
+            .page-pill:hover {
+                background: var(--cfg-surface-hover);
+                transform: translateY(-2px);
+            }
+
+            .page-pill.active {
+                border-color: var(--cfg-accent);
+                background: var(--cfg-surface-active);
+                box-shadow: 0 6px 20px #0031083d;
+            }
+
+            .page-pill-title {
+                display: block;
+                font-weight: 700;
+                font-size: 0.94rem;
+                color: var(--cfg-heading);
+                margin-bottom: 0.15rem;
+            }
+
+            .page-pill-sub {
+                display: block;
+                font-size: 0.8rem;
+                font-weight: 500;
+                color: var(--cfg-muted);
+            }
+
+            .number-stepper {
+                display: inline-flex;
+                align-items: center;
+                background: rgba(255, 255, 255, 0.6);
+                border: 2px solid var(--cfg-accent);
+                border-radius: 50px;
+                overflow: hidden;
+            }
+
+            .number-stepper button {
+                background: transparent;
+                border: none;
+                color: var(--cfg-accent);
+                width: 38px;
+                height: 36px;
+                font-size: 1.25rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: background 0.15s ease;
+            }
+
+            .number-stepper button:hover {
+                background: rgba(0, 49, 8, 0.12);
+            }
+
+            .number-stepper input {
+                width: 58px;
+                text-align: center;
+                background: transparent;
+                border: none;
+                color: var(--cfg-heading);
+                font-family: inherit;
+                font-weight: 700;
+                font-size: 1rem;
+            }
+
+            .number-stepper input::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+            }
+
+            /* Barre de recherche connecteurs */
+            .connector-search-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                background: rgba(254, 255, 242, 0.65);
+                border: 2px solid var(--cfg-border);
+                border-radius: 50px;
+                padding: 0.65rem 1.2rem;
+                margin-bottom: 1.25rem;
+                backdrop-filter: blur(8px);
+                box-shadow: 0 4px 14px #00310814;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            .connector-search-bar:focus-within {
+                border-color: var(--cfg-accent);
+                box-shadow: 0 6px 20px #0031082e;
+            }
+
+            .connector-search-bar svg {
+                color: var(--cfg-accent);
+                flex-shrink: 0;
+            }
+
+            .connector-search-bar input {
+                flex: 1;
+                border: none;
+                background: transparent;
+                font-family: inherit;
+                font-size: 0.94rem;
+                color: var(--cfg-heading);
+                outline: none;
+            }
+
+            .connector-search-bar input::placeholder {
+                color: #475569;
+            }
+
+            .search-count {
+                font-size: 0.78rem;
+                font-weight: 700;
+                color: var(--cfg-accent);
+                background: rgba(0, 49, 8, 0.1);
+                padding: 0.25rem 0.7rem;
+                border-radius: 50px;
+                white-space: nowrap;
+            }
+
+            /* Étape 3 : Connecteurs & Toggle Switch */
+            .connectors-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+                gap: 1rem;
+            }
+
+            .connector-card {
+                background: var(--cfg-surface);
+                border: 2px solid var(--cfg-border);
+                border-radius: var(--cfg-radius);
+                padding: 1.25rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 0.9rem;
+                cursor: pointer;
+                transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+                backdrop-filter: blur(8px);
+                box-shadow: var(--cfg-shadow);
+            }
+
+            .connector-card:hover {
+                background: var(--cfg-surface-hover);
+                transform: translateY(-3px);
+                box-shadow: var(--cfg-shadow-hover);
+            }
+
+            .connector-card.active {
+                border-color: var(--cfg-accent);
+                background: var(--cfg-surface-active);
+            }
+
+            .connector-top {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 0.75rem;
+            }
+
+            .connector-title-wrap {
+                display: flex;
+                align-items: center;
+                gap: 0.65rem;
+            }
+
+            .connector-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 12px;
+                background: rgba(0, 49, 8, 0.1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--cfg-accent);
+                flex-shrink: 0;
+            }
+
+            .connector-title-wrap h4 {
+                margin: 0;
+                font-size: 0.95rem;
+                font-weight: 700;
+                color: var(--cfg-heading);
+                line-height: 1.3;
+            }
+
+            .connector-badge-exclusive {
+                display: inline-block;
+                font-size: 0.7rem;
+                font-weight: 700;
+                color: var(--cfg-accent);
+                background: rgba(0, 49, 8, 0.12);
+                padding: 0.15rem 0.55rem;
+                border-radius: 50px;
+                margin-top: 0.3rem;
+            }
+
+            .connector-desc {
+                margin: 0;
+                font-size: 0.82rem;
+                color: var(--cfg-muted);
+                line-height: 1.45;
+            }
+
+            .connector-meta {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                font-size: 0.81rem;
+                color: var(--cfg-muted);
+                padding-top: 0.65rem;
+                border-top: 1px solid rgba(0, 49, 8, 0.12);
+            }
+
+            .connector-meta strong {
+                color: var(--cfg-accent);
+                font-weight: 700;
+            }
+
+            .no-results-box {
+                grid-column: 1 / -1;
+                text-align: center;
+                padding: 2rem;
+                background: var(--cfg-surface);
+                border: 1px dashed var(--cfg-border);
+                border-radius: var(--cfg-radius);
+                color: var(--cfg-muted);
+            }
+
+            /* Switch Apple-like */
+            .mdcp-switch {
+                position: relative;
+                display: inline-block;
+                width: 46px;
+                height: 26px;
+                flex-shrink: 0;
+            }
+
+            .mdcp-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+            .mdcp-slider {
+                position: absolute;
+                inset: 0;
+                background-color: rgba(0, 49, 8, 0.22);
+                border-radius: 50px;
+                transition: 0.25s;
+            }
+
+            .mdcp-slider::before {
+                position: absolute;
+                content: "";
+                height: 20px;
+                width: 20px;
+                left: 3px;
+                bottom: 3px;
+                background-color: #fefff2;
+                border-radius: 50%;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+                transition: 0.25s;
+            }
+
+            .mdcp-switch input:checked+.mdcp-slider {
+                background-color: var(--cfg-accent);
+            }
+
+            .mdcp-switch input:checked+.mdcp-slider::before {
+                transform: translateX(20px);
+            }
+
+            /* Carte Récapitulatif */
+            .config-summary-wrapper {
+                position: sticky;
+                top: 1.5rem;
+            }
+
+            .summary-card {
+                padding: 1.65rem;
+            }
+
+            .summary-tag {
+                display: inline-block;
+                font-size: 0.74rem;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--cfg-accent);
+                background: rgba(0, 49, 8, 0.1);
+                padding: 0.25rem 0.75rem;
+                border-radius: 50px;
+                font-weight: 700;
+                margin-bottom: 0.5rem;
+            }
+
+            .summary-header h3 {
+                margin: 0 0 1.1rem 0;
+                font-size: 1.18rem;
+                color: var(--cfg-heading);
+                line-height: 1.35;
+            }
+
+            .summary-lines {
+                display: flex;
+                flex-direction: column;
+                gap: 0.62rem;
+                font-size: 0.88rem;
+                color: var(--cfg-text);
+            }
+
+            .summary-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.65rem;
+            }
+
+            .summary-row strong {
+                color: var(--cfg-heading);
+                white-space: nowrap;
+            }
+
+            .summary-row.meta-row {
+                color: var(--cfg-muted);
+                font-size: 0.83rem;
+                font-weight: 600;
+            }
+
+            .summary-divider {
+                height: 1px;
+                background: rgba(0, 49, 8, 0.15);
+                margin: 0.2rem 0;
+            }
+
+            /* Boutons Remises Spéciales (Association 1901 / Condrieu) */
+            .discount-pills-wrapper {
+                margin-top: 1rem;
+            }
+
+            .discount-label {
+                display: block;
+                font-size: 0.76rem;
+                font-weight: 700;
+                color: var(--cfg-heading);
+                margin-bottom: 0.45rem;
+            }
+
+            .discount-buttons-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.55rem;
+            }
+
+            .discount-btn {
+                background: rgba(254, 255, 242, 0.6);
+                border: 2px solid var(--cfg-border);
+                border-radius: 16px;
+                padding: 0.55rem 0.7rem;
+                cursor: pointer;
+                font-family: inherit;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.22rem;
+                text-align: left;
+                transition: all 0.2s ease;
+            }
+
+            .discount-btn:hover {
+                background: rgba(254, 255, 242, 0.9);
+                border-color: var(--cfg-accent);
+                transform: translateY(-1px);
+            }
+
+            .discount-btn.active {
+                background: var(--cfg-accent);
+                border-color: var(--cfg-accent);
+                box-shadow: 0 4px 12px #0031083d;
+            }
+
+            .discount-btn-title {
+                font-size: 0.78rem;
+                font-weight: 700;
+                color: var(--cfg-heading);
+                line-height: 1.2;
+            }
+
+            .discount-btn.active .discount-btn-title {
+                color: #fefff2;
+            }
+
+            .discount-btn-badge {
+                font-size: 0.72rem;
+                font-weight: 800;
+                color: var(--cfg-accent-light);
+                background: var(--cfg-accent);
+                padding: 0.12rem 0.5rem;
+                border-radius: 50px;
+            }
+
+            .discount-btn.active .discount-btn-badge {
+                background: #a3bcb7;
+                color: #003108;
+            }
+
+            /* Encart Total Création */
+            .summary-total-box {
+                margin: 1rem 0 0.85rem 0;
+                padding: 1rem 1.2rem;
+                border-radius: 22px;
+                background: #003108e8;
+                color: #e2e8f0;
+                box-shadow: 0 8px 18px #0031084d;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .summary-total-box span {
+                display: block;
+                font-weight: 700;
+                font-size: 0.94rem;
+                color: var(--cfg-accent-light);
+            }
+
+            .total-sub-note {
+                display: block;
+                font-size: 0.73rem;
+                color: #9fb0aa;
+            }
+
+            .total-price-stack {
+                text-align: right;
+            }
+
+            .price-old {
+                display: block;
+                font-size: 0.85rem;
+                text-decoration: line-through;
+                color: #9fb0aa;
+                font-weight: 600;
+                line-height: 1.1;
+            }
+
+            .summary-total-box .price-tag {
+                margin: 0;
+                font-size: 1.55rem;
+                font-weight: 800;
+                color: #fefff2;
+                white-space: nowrap;
+            }
+
+            /* ENCART MAINTENANCE TRÈS VISIBLE */
+            .summary-maintenance-box {
+                margin: 0 0 1.15rem 0;
+                padding: 1rem 1.15rem;
+                border-radius: 22px;
+                background: rgba(233, 255, 236, 0.88);
+                border: 2px solid var(--cfg-accent);
+                box-shadow: 0 6px 18px #00310829;
+            }
+
+            .maint-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 0.45rem;
+            }
+
+            .maint-badge {
+                font-size: 0.76rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: #fefff2;
+                background: var(--cfg-accent);
+                padding: 0.28rem 0.75rem;
+                border-radius: 50px;
+            }
+
+            .maint-price-stack {
+                text-align: right;
+            }
+
+            .maint-old {
+                display: block;
+                font-size: 0.78rem;
+                text-decoration: line-through;
+                color: var(--cfg-muted);
+                font-weight: 600;
+                line-height: 1;
+            }
+
+            .maint-price {
+                font-size: 1.38rem;
+                font-weight: 800;
+                color: var(--cfg-heading);
+                white-space: nowrap;
+            }
+
+            .maint-price span {
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--cfg-muted);
+            }
+
+            .maint-desc {
+                margin: 0;
+                font-size: 0.78rem;
+                line-height: 1.4;
+                color: var(--cfg-text);
+            }
+
+            .summary-active-list {
+                margin-bottom: 1.15rem;
+            }
+
+            .summary-active-list small {
+                display: block;
+                font-weight: 700;
+                color: var(--cfg-heading);
+                margin-bottom: 0.4rem;
+            }
+
+            .summary-active-list ul {
+                margin: 0;
+                padding-left: 1.15rem;
+                font-size: 0.8rem;
+                color: var(--cfg-muted);
+                max-height: 110px;
+                overflow-y: auto;
+            }
+
+            .summary-active-list li {
+                margin-bottom: 0.22rem;
+            }
+
+            .summary-actions {
+                display: flex;
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+
+            .summary-actions .btn-primary,
+            .summary-actions .btn-secondary {
+                width: 100%;
+                padding: 0.78rem 1.3rem;
+                font-family: inherit;
+                font-size: 0.9rem;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+
+            .summary-actions .btn-secondary.copied {
+                background-color: #003108;
+                color: #a3bcb7;
+            }
+
+            .btn-link-reset {
+                background: transparent;
+                border: none;
+                color: var(--cfg-muted);
+                font-family: inherit;
+                font-size: 0.82rem;
+                font-weight: 600;
+                text-decoration: underline;
+                cursor: pointer;
+                padding: 0.3rem;
+                margin-top: 0.15rem;
+            }
+
+            .btn-link-reset:hover {
+                color: var(--cfg-accent);
+            }
+
+            .summary-disclaimer {
+                margin-top: 1rem;
+                padding: 0.85rem 0.95rem;
+                border-radius: 18px;
+                background: rgba(0, 49, 8, 0.08);
+                border: 1px solid rgba(0, 49, 8, 0.2);
+                font-size: 0.74rem;
+                line-height: 1.45;
+                color: var(--cfg-heading);
+            }
+
+            .summary-disclaimer p {
+                margin: 0;
+            }
+        </style>
     </main>
 
     <script src="assets/navbars/accueil/navbar.js"></script>
     <script src="assets/footer/footer.js"></script>
+    <script>
+        (() => {
+            const HOURLY_RATE = 65;           // Tarif horaire dev indépendant
+            const HOURS_PER_DAY = 7.5;        // Journée standard
+            const SAFETY_MARGIN_RATIO = 0.15; // +15 % de marge sécurité/recette facturée
+
+            const DISCOUNTS = {
+                asso1901: {
+                    id: 'asso1901',
+                    label: 'Association loi 1901',
+                    rate: 0.90,
+                    percentText: '-90 %'
+                },
+                condrieu: {
+                    id: 'condrieu',
+                    label: 'Ville de Condrieu',
+                    rate: 0.75,
+                    percentText: '-75 %'
+                }
+            };
+
+            const PROJECT_TYPES = [
+                {
+                    id: 'landing',
+                    name: 'Landing Page',
+                    title: 'Landing Page (1 page)',
+                    desc: 'Page unique haute conversion pour présenter une offre, un produit ou un événement.',
+                    indicative: 'Dès ~3 200 €',
+                    durationHint: '~1 à 2 semaines',
+                    maintBase: 20,
+                    maintPerExtraPage: 0,
+                    minPages: 1,
+                    maxPages: 1,
+                    defaultPages: 1,
+                    standardCap: 1,
+                    setupHours: 10,
+                    setupPrice: 650,
+                    mode: 'fixed',
+                    defaultConnectors: ['contact', 'legal', 'seo']
+                },
+                {
+                    id: 'vitrine',
+                    name: 'Site Vitrine',
+                    title: 'Site Vitrine Multi-pages',
+                    desc: 'Présence professionnelle complète (Accueil, Services, À propos, Contact, etc.).',
+                    indicative: 'Dès ~5 200 €',
+                    durationHint: '~3 à 5 semaines',
+                    maintBase: 39,
+                    maintPerExtraPage: 3,
+                    minPages: 3,
+                    maxPages: 12,
+                    defaultPages: 4,
+                    standardCap: 7,
+                    setupHours: 12,
+                    setupPrice: 780,
+                    mode: 'vitrine',
+                    presets: [3, 4, 5, 6, 7, 8, 10],
+                    defaultConnectors: ['contact', 'legal', 'seo', 'blog']
+                },
+                {
+                    id: 'ecommerce',
+                    name: 'E-commerce',
+                    title: 'Boutique E-commerce',
+                    desc: 'Catalogue produits, panier persistant, gestion des stocks et tunnel de paiement.',
+                    indicative: 'Dès ~13 500 €',
+                    durationHint: '~2 à 3,5 mois',
+                    maintBase: 79,
+                    maintPerExtraPage: 5,
+                    minPages: 5,
+                    maxPages: 50,
+                    defaultPages: 6,
+                    standardCap: 10,
+                    setupHours: 18,
+                    setupPrice: 1170,
+                    mode: 'stepper',
+                    defaultConnectors: ['auth', 'stripe_checkout', 'catalog', 'emails', 'legal', 'seo']
+                },
+                {
+                    id: 'webapp',
+                    name: 'Application Web',
+                    title: 'Application Web Métier',
+                    desc: 'Outil sur-mesure connecté à une base de données avec espace utilisateur privé.',
+                    indicative: 'Dès ~18 000 €',
+                    durationHint: '~3 à 5 mois',
+                    maintBase: 119,
+                    maintPerExtraPage: 6,
+                    minPages: 6,
+                    maxPages: 80,
+                    defaultPages: 8,
+                    standardCap: 12,
+                    setupHours: 20,
+                    setupPrice: 1300,
+                    mode: 'stepper',
+                    defaultConnectors: ['auth', 'dashboard', 'api_rest', 'emails', 'legal']
+                },
+                {
+                    id: 'saas',
+                    name: 'Plateforme SaaS',
+                    title: 'Plateforme SaaS Complète',
+                    desc: 'Logiciel multi-utilisateurs avec abonnements récurrents, back-office et architecture scalable.',
+                    indicative: 'Dès ~32 000 €+',
+                    durationHint: '~6 mois et +',
+                    maintBase: 199,
+                    maintPerExtraPage: 8,
+                    minPages: 10,
+                    maxPages: 150,
+                    defaultPages: 12,
+                    standardCap: 18,
+                    setupHours: 28,
+                    setupPrice: 1820,
+                    mode: 'stepper',
+                    defaultConnectors: ['auth', 'stripe_sub', 'dashboard', 'admin', 'api_rest', 'emails', 'legal', 'monitoring']
+                }
+            ];
+
+            const CONNECTORS = [
+                {
+                    id: 'auth',
+                    title: 'Système de connexion & Comptes',
+                    desc: 'Inscription, connexion, mot de passe oublié, profil + Firebase Auth / Google OAuth + D1. (~1 jour complet)',
+                    price: 150,
+                    hours: 8,
+                    maintMonthly: 12,
+                    tags: 'auth connexion login inscription compte google firebase oauth securite',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+                },
+                {
+                    id: 'stripe_checkout',
+                    title: 'Paiement : Stripe Checkout (Redirection)',
+                    desc: 'Redirection vers la page de paiement officielle hébergée par Stripe. Rapide à déployer, gère 3D Secure, Apple Pay et factures automatiquement. (~1 semaine)',
+                    price: 250,
+                    hours: 38,
+                    maintMonthly: 18,
+                    exclusiveGroup: 'stripe_one_time',
+                    exclusiveLabel: 'Choix Stripe : Checkout',
+                    tags: 'paiement stripe checkout carte apple pay redirection encaissement boutique',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>'
+                },
+                {
+                    id: 'stripe_intent',
+                    title: 'Paiement : Stripe Payment Intent (Sur-mesure)',
+                    desc: 'Formulaire de carte intégré directement dans votre interface sans quitter le site. Contrôle total du design, parcours personnalisé et webhooks avancés. (~1,5 semaine)',
+                    price: 350,
+                    hours: 54,
+                    maintMonthly: 25,
+                    exclusiveGroup: 'stripe_one_time',
+                    exclusiveLabel: 'Choix Stripe : Payment Intent',
+                    tags: 'paiement stripe intent sur-mesure formulaire integre carte apple pay webhooks',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>'
+                },
+                {
+                    id: 'stripe_sub',
+                    title: 'Abonnements récurrents (Stripe Billing)',
+                    desc: 'Plans mensuels/annuels, périodes d’essai, portail client autonome, gestion des échecs de paiement et webhooks temps réel. (~2 semaines)',
+                    price: 450,
+                    hours: 75,
+                    maintMonthly: 35,
+                    tags: 'abonnement saas stripe billing recurrent mensuel annuel portail client',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>'
+                },
+                {
+                    id: 'catalog',
+                    title: 'Catalogue E-commerce & Panier',
+                    desc: 'Fiches produits dynamiques, variantes (tailles/couleurs), panier persistant, gestion des stocks sur Cloudflare D1 et médias R2.',
+                    price: 350,
+                    hours: 65,
+                    maintMonthly: 25,
+                    tags: 'ecommerce boutique catalogue panier stock produits variantes r2 d1',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
+                },
+                {
+                    id: 'dashboard',
+                    title: 'Dashboard Utilisateur / Espace Client',
+                    desc: 'Interface privée connectée à D1 pour consulter ses données, historiques, factures, paramètres et fichiers personnels.',
+                    price: 300,
+                    hours: 60,
+                    maintMonthly: 20,
+                    tags: 'dashboard espace client utilisateur donnees profil historique',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>'
+                },
+                {
+                    id: 'admin',
+                    title: 'Panel Administrateur (Back-office)',
+                    desc: 'Gestion complète des utilisateurs, rôles, modération des contenus, commandes et statistiques globales de la plateforme.',
+                    price: 350,
+                    hours: 70,
+                    maintMonthly: 25,
+                    tags: 'admin back-office gestion utilisateurs roles statistiques moderation',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+                },
+                {
+                    id: 'api_rest',
+                    title: 'API REST / Edge Workers & Webhooks',
+                    desc: 'Architecture backend sur Cloudflare Workers, validation des requêtes, rate-limiting, clés API et documentation.',
+                    price: 250,
+                    hours: 45,
+                    maintMonthly: 20,
+                    tags: 'api rest worker cloudflare backend webhooks endpoints json',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+                },
+                {
+                    id: 'ai_integration',
+                    title: 'Intégration IA (LLM / Génération / RAG)',
+                    desc: 'Connexion API OpenAI / Gemini / Workers AI, streaming de réponses, gestion des quotas utilisateurs et prompts système.',
+                    price: 300,
+                    hours: 48,
+                    maintMonthly: 28,
+                    tags: 'ia intelligence artificielle gemini openai chat llm assistant',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>'
+                },
+                {
+                    id: 'storage_r2',
+                    title: 'Upload & Stockage Médias (Cloudflare R2)',
+                    desc: 'Téléversement sécurisé de fichiers/images/audio via URLs présignées, compression et distribution CDN.',
+                    price: 180,
+                    hours: 24,
+                    maintMonthly: 12,
+                    tags: 'upload fichiers stockage r2 cloudflare images audio cdn s3',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+                },
+                {
+                    id: 'blog',
+                    title: 'Blog / Actualités (CMS dynamique)',
+                    desc: 'Éditeur d’articles riche, catégories, brouillons, stockage médias R2 et base Cloudflare D1.',
+                    price: 180,
+                    hours: 28,
+                    maintMonthly: 12,
+                    tags: 'blog articles cms actualites editeur contenu',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+                },
+                {
+                    id: 'contact',
+                    title: 'Formulaire de contact sécurisé',
+                    desc: 'Protection anti-spam (Turnstile), sauvegarde en base D1 et alerte email instantanée.',
+                    price: 90,
+                    hours: 6,
+                    maintMonthly: 3,
+                    tags: 'contact formulaire spam turnstile message',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>'
+                },
+                {
+                    id: 'quote_form',
+                    title: 'Simulateur / Formulaire multi-étapes',
+                    desc: 'Parcours interactif avec calculs dynamiques, génération de récapitulatif et sauvegarde D1.',
+                    price: 180,
+                    hours: 26,
+                    maintMonthly: 10,
+                    tags: 'devis simulateur formulaire etapes calcul dynamique',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+                },
+                {
+                    id: 'booking',
+                    title: 'Prise de rendez-vous & Calendrier',
+                    desc: 'Réservation de créneaux horaires, synchronisation Google Calendar et rappels automatiques.',
+                    price: 140,
+                    hours: 18,
+                    maintMonthly: 10,
+                    tags: 'rendez-vous calendrier reservation planning google calendar',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+                },
+                {
+                    id: 'emails',
+                    title: 'Emails transactionnels & DNS (Brevo/Resend)',
+                    desc: 'Configuration SPF/DKIM/DMARC sur Cloudflare, templates HTML responsives et envois automatiques.',
+                    price: 120,
+                    hours: 14,
+                    maintMonthly: 8,
+                    tags: 'emails transactionnels brevo resend dns spf dkim notifications',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'
+                },
+                {
+                    id: 'pdf_invoices',
+                    title: 'Génération automatique de PDF / Factures',
+                    desc: 'Création dynamique de factures, contrats ou certificats PDF numérotés et archivés sur R2.',
+                    price: 160,
+                    hours: 20,
+                    maintMonthly: 10,
+                    tags: 'pdf factures generation documents contrats recu',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
+                },
+                {
+                    id: 'i18n',
+                    title: 'Site Multilingue (FR / EN + Routing SEO)',
+                    desc: 'Traduction de l’interface, sélecteur de langue persistant et balises hreflang pour Google.',
+                    price: 150,
+                    hours: 22,
+                    maintMonthly: 8,
+                    tags: 'multilingue traduction anglais francais i18n international',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+                },
+                {
+                    id: 'seo',
+                    title: 'SEO Technique & Google Search Console',
+                    desc: 'Sitemap XML dynamique, balises OpenGraph, JSON-LD structuré et indexation Google.',
+                    price: 90,
+                    hours: 10,
+                    maintMonthly: 5,
+                    tags: 'seo referencement google search console sitemap json-ld',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>'
+                },
+                {
+                    id: 'monitoring',
+                    title: 'Monitoring, Logs & Sauvegardes D1',
+                    desc: 'Alertes pannes en temps réel, sauvegardes automatisées de la base de données et suivi performances.',
+                    price: 140,
+                    hours: 16,
+                    maintMonthly: 15,
+                    tags: 'monitoring sauvegarde backup logs securite uptime',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>'
+                },
+                {
+                    id: 'legal',
+                    title: 'Pages légales & Conformité RGPD',
+                    desc: 'Mentions légales, CGV/CGU, Politique de confidentialité et gestion du consentement cookies.',
+                    price: 60,
+                    hours: 6,
+                    maintMonthly: 0,
+                    tags: 'legal rgpd mentions legales cgv cgu cookies',
+                    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+                }
+            ];
+
+            // État du configurateur
+            let state = {
+                typeId: 'landing',
+                pages: 1,
+                vitrineCustomMode: false,
+                searchQuery: '',
+                discountId: null, // 'asso1901' (-90%) ou 'condrieu' (-75%)
+                activeConnectors: new Set(['contact', 'legal', 'seo'])
+            };
+
+            const formatEUR = (amount) => Math.round(amount).toLocaleString('fr-FR') + ' €';
+
+            // Prix + heures des pages
+            function calculatePagesMetrics(totalPages, standardCap) {
+                let cost = 0;
+                let hours = 0;
+                const standardCount = Math.min(totalPages, standardCap);
+                const extraCount = Math.max(0, totalPages - standardCap);
+
+                for (let i = 0; i < standardCount; i++) {
+                    const factor = Math.pow(0.92, i);
+                    cost += Math.max(240, 450 * factor);
+                    hours += Math.max(5, Math.round(9 * factor));
+                }
+                cost += extraCount * 520;
+                hours += extraCount * 9;
+
+                return { cost: Math.round(cost), hours: Math.round(hours) };
+            }
+
+            function getCurrentType() {
+                return PROJECT_TYPES.find(t => t.id === state.typeId);
+            }
+
+            function selectProjectType(typeId) {
+                const type = PROJECT_TYPES.find(t => t.id === typeId);
+                if (!type) return;
+                state.typeId = type.id;
+                state.pages = Math.max(type.minPages, Math.min(type.maxPages, type.defaultPages));
+                state.vitrineCustomMode = false;
+                state.activeConnectors = new Set(type.defaultConnectors);
+                renderAll();
+            }
+
+            function renderProjectTypes() {
+                const container = document.getElementById('project-types-container');
+                container.innerHTML = PROJECT_TYPES.map(type => `
+                    <div class="type-card ${state.typeId === type.id ? 'active' : ''}" data-type="${type.id}">
+                        <div>
+                            <h4>${type.title}</h4>
+                            <p>${type.desc}</p>
+                        </div>
+                        <div class="type-meta-footer">
+                            <span class="type-price-badge">${type.indicative}</span>
+                            <span class="type-duration-note">Délai : ${type.durationHint} • Maint. dès ${type.maintBase} €/mois</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.querySelectorAll('.type-card').forEach(card => {
+                    card.addEventListener('click', () => selectProjectType(card.dataset.type));
+                });
+            }
+
+            function renderPagesSelector() {
+                const type = getCurrentType();
+                const container = document.getElementById('pages-selector-container');
+                const hint = document.getElementById('pages-rule-hint');
+
+                state.pages = Math.max(type.minPages, Math.min(type.maxPages, state.pages));
+
+                if (type.mode === 'fixed') {
+                    hint.textContent = 'Une Landing Page repose par définition sur une page unique structurée en sections.';
+                    const m = calculatePagesMetrics(1, type.standardCap);
+                    container.innerHTML = `
+                        <div class="pages-locked-box">
+                            <div>
+                                <strong>1 Page unique (One-Page haute conversion)</strong>
+                                <span class="page-pill-sub">Design sur-mesure, responsive mobile/desktop & animations (~${m.hours} h)</span>
+                            </div>
+                            <span class="type-price-badge">${formatEUR(m.cost)}</span>
+                        </div>
+                    `;
+                } else if (type.mode === 'vitrine') {
+                    hint.textContent = `Minimum ${type.minPages} pages pour un site vitrine. Tarif dégressif jusqu’à ${type.standardCap} pages.`;
+                    const pillsHtml = type.presets.map(count => {
+                        const m = calculatePagesMetrics(count, type.standardCap);
+                        const isSelected = !state.vitrineCustomMode && state.pages === count;
+                        return `
+                            <button type="button" class="page-pill ${isSelected ? 'active' : ''}" data-pages="${count}">
+                                <span class="page-pill-title">${count} Pages</span>
+                                <span class="page-pill-sub">${formatEUR(m.cost)} • ~${m.hours} h</span>
+                            </button>
+                        `;
+                    }).join('');
+
+                    const customActive = state.vitrineCustomMode;
+                    container.innerHTML = `
+                        <div class="pages-pills-grid">
+                            ${pillsHtml}
+                            <button type="button" class="page-pill ${customActive ? 'active' : ''}" id="vitrine-custom-trigger">
+                                <span class="page-pill-title">Sur-mesure</span>
+                                <span class="page-pill-sub">${customActive ? state.pages + ' pages' : '11 à 30 pages'}</span>
+                            </button>
+                        </div>
+                        ${customActive ? `
+                            <div class="custom-pages-box" style="margin-top: 1rem;">
+                                <label for="custom-pages-input">Nombre de pages (min. ${type.minPages}) :</label>
+                                <div class="number-stepper">
+                                    <button type="button" id="step-down">−</button>
+                                    <input type="number" id="custom-pages-input" min="${type.minPages}" max="30" value="${state.pages}">
+                                    <button type="button" id="step-up">+</button>
+                                </div>
+                                <span class="page-pill-sub">Sous-total UI : <strong>${formatEUR(calculatePagesMetrics(state.pages, type.standardCap).cost)}</strong></span>
+                            </div>
+                        ` : ''}
+                    `;
+
+                    container.querySelectorAll('.page-pill[data-pages]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            state.vitrineCustomMode = false;
+                            state.pages = parseInt(btn.dataset.pages, 10);
+                            renderPagesSelector();
+                            updateSummary();
+                        });
+                    });
+
+                    document.getElementById('vitrine-custom-trigger').addEventListener('click', () => {
+                        state.vitrineCustomMode = true;
+                        if (state.pages <= 10) state.pages = 11;
+                        renderPagesSelector();
+                        updateSummary();
+                    });
+
+                    if (customActive) bindStepperEvents(type.minPages, 30);
+                } else {
+                    const m = calculatePagesMetrics(state.pages, type.standardCap);
+                    const contextNote = type.id === 'ecommerce'
+                        ? 'Hors fiches produits générées dynamiquement. '
+                        : type.id === 'saas'
+                            ? 'Un SaaS nécessite au minimum 10 écrans (landing, pricing, auth, dashboard, réglages, admin...). '
+                            : '';
+                    hint.textContent = `${contextNote}Minimum cohérent : ${type.minPages} pages/vues.`;
+
+                    container.innerHTML = `
+                        <div class="custom-pages-box">
+                            <label for="custom-pages-input">Vues / écrans principaux (min. ${type.minPages}) :</label>
+                            <div class="number-stepper">
+                                <button type="button" id="step-down">−</button>
+                                <input type="number" id="custom-pages-input" min="${type.minPages}" max="${type.maxPages}" value="${state.pages}">
+                                <button type="button" id="step-up">+</button>
+                            </div>
+                            <span class="page-pill-sub">Intégration UI : <strong>${formatEUR(m.cost)}</strong> (~${m.hours} h)</span>
+                        </div>
+                    `;
+                    bindStepperEvents(type.minPages, type.maxPages);
+                }
+            }
+
+            function bindStepperEvents(minVal, maxVal) {
+                const input = document.getElementById('custom-pages-input');
+                const down = document.getElementById('step-down');
+                const up = document.getElementById('step-up');
+
+                const updateVal = (newVal) => {
+                    const parsed = isNaN(newVal) ? minVal : newVal;
+                    state.pages = Math.max(minVal, Math.min(maxVal, parsed));
+                    renderPagesSelector();
+                    updateSummary();
+                };
+
+                down.addEventListener('click', () => updateVal(state.pages - 1));
+                up.addEventListener('click', () => updateVal(state.pages + 1));
+                input.addEventListener('change', (e) => updateVal(parseInt(e.target.value, 10)));
+            }
+
+            function normalizeText(str) {
+                return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            }
+
+            function renderConnectors() {
+                const container = document.getElementById('connectors-container');
+                const q = normalizeText(state.searchQuery.trim());
+
+                const filtered = q
+                    ? CONNECTORS.filter(c => normalizeText(`${c.title} ${c.desc} ${c.tags}`).includes(q))
+                    : CONNECTORS;
+
+                const badge = document.getElementById('connector-count-badge');
+                badge.textContent = `${filtered.length} / ${CONNECTORS.length}`;
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-results-box">
+                            Aucun connecteur trouvé pour « <strong>${state.searchQuery}</strong> ». Essayez un autre mot-clé (ex: Stripe, Auth, IA, Cloudflare).
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = filtered.map(conn => {
+                    const checked = state.activeConnectors.has(conn.id);
+                    const daysLabel = conn.hours >= 8
+                        ? `~${(conn.hours / HOURS_PER_DAY).toFixed(1).replace('.', ',')} j`
+                        : `${conn.hours} h`;
+                    const maintTag = conn.maintMonthly > 0 ? ` • +${conn.maintMonthly} €/mois` : '';
+
+                    return `
+                        <div class="connector-card ${checked ? 'active' : ''}" data-conn="${conn.id}">
+                            <div>
+                                <div class="connector-top">
+                                    <div class="connector-title-wrap">
+                                        <span class="connector-icon">${conn.icon}</span>
+                                        <div>
+                                            <h4>${conn.title}</h4>
+                                            ${conn.exclusiveLabel ? `<span class="connector-badge-exclusive">${conn.exclusiveLabel}</span>` : ''}
+                                        </div>
+                                    </div>
+                                    <label class="mdcp-switch" onclick="event.stopPropagation()">
+                                        <input type="checkbox" data-conn-check="${conn.id}" ${checked ? 'checked' : ''}>
+                                        <span class="mdcp-slider"></span>
+                                    </label>
+                                </div>
+                                <p class="connector-desc" style="margin-top: 0.65rem;">${conn.desc}</p>
+                            </div>
+                            <div class="connector-meta">
+                                <strong>+${conn.price} € fixe${maintTag}</strong>
+                                <span>+${conn.hours} h (${daysLabel})</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.connector-card').forEach(card => {
+                    card.addEventListener('click', () => toggleConnector(card.dataset.conn));
+                });
+
+                container.querySelectorAll('input[data-conn-check]').forEach(checkbox => {
+                    checkbox.addEventListener('change', () => toggleConnector(checkbox.dataset.connCheck));
+                });
+            }
+
+            function toggleConnector(id) {
+                const target = CONNECTORS.find(c => c.id === id);
+                if (!target) return;
+
+                if (state.activeConnectors.has(id)) {
+                    state.activeConnectors.delete(id);
+                } else {
+                    if (target.exclusiveGroup) {
+                        CONNECTORS.forEach(c => {
+                            if (c.exclusiveGroup === target.exclusiveGroup && c.id !== id) {
+                                state.activeConnectors.delete(c.id);
+                            }
+                        });
+                    }
+                    state.activeConnectors.add(id);
+                }
+                renderConnectors();
+                updateSummary();
+            }
+
+            // Gestion des boutons de remise (Association loi 1901 -90% / Ville de Condrieu -75%)
+            document.querySelectorAll('.discount-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.discount;
+                    state.discountId = (state.discountId === id) ? null : id;
+                    updateDiscountButtonsUI();
+                    updateSummary();
+                });
+            });
+
+            function updateDiscountButtonsUI() {
+                document.querySelectorAll('.discount-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.discount === state.discountId);
+                });
+            }
+
+            function computeTotals() {
+                const type = getCurrentType();
+                const pagesMetrics = calculatePagesMetrics(state.pages, type.standardCap);
+
+                let connectorsFixed = 0;
+                let connectorsHours = 0;
+                let connectorsMaint = 0;
+                const selectedConnectors = [];
+
+                CONNECTORS.forEach(c => {
+                    if (state.activeConnectors.has(c.id)) {
+                        connectorsFixed += c.price;
+                        connectorsHours += c.hours;
+                        connectorsMaint += (c.maintMonthly || 0);
+                        selectedConnectors.push(c);
+                    }
+                });
+
+                const rawDevHours = pagesMetrics.hours + connectorsHours + type.setupHours;
+                const marginHours = Math.ceil(rawDevHours * SAFETY_MARGIN_RATIO);
+                const billableDevHours = rawDevHours + marginHours;
+
+                const laborCost = billableDevHours * HOURLY_RATE;
+                const baseTotalHT = pagesMetrics.cost + type.setupPrice + connectorsFixed + laborCost;
+
+                const extraPagesCount = Math.max(0, state.pages - type.minPages);
+                const pagesMaint = extraPagesCount * type.maintPerExtraPage;
+                const baseMonthlyMaintenance = type.maintBase + pagesMaint + connectorsMaint;
+
+                // Application de la remise éventuelle sur le prix final
+                const activeDiscount = state.discountId ? DISCOUNTS[state.discountId] : null;
+                const multiplier = activeDiscount ? (1 - activeDiscount.rate) : 1;
+
+                const finalTotalHT = Math.round(baseTotalHT * multiplier);
+                const finalMonthlyMaintenance = Math.max(2, Math.round(baseMonthlyMaintenance * multiplier));
+
+                const totalDays = billableDevHours / HOURS_PER_DAY;
+                let durationHuman = '';
+                if (totalDays >= 20) {
+                    const months = (totalDays / 20).toFixed(1).replace('.', ',');
+                    durationHuman = `${billableDevHours} h (~${months} mois)`;
+                } else if (totalDays >= 5) {
+                    const weeks = (totalDays / 5).toFixed(1).replace('.', ',');
+                    durationHuman = `${billableDevHours} h (~${weeks} sem.)`;
+                } else {
+                    durationHuman = `${billableDevHours} h (~${totalDays.toFixed(1).replace('.', ',')} j)`;
+                }
+
+                return {
+                    type,
+                    pagesCost: pagesMetrics.cost,
+                    pagesHours: pagesMetrics.hours,
+                    setupPrice: type.setupPrice,
+                    setupHours: type.setupHours,
+                    connectorsFixed,
+                    connectorsHours,
+                    marginHours,
+                    billableDevHours,
+                    laborCost,
+                    baseTotalHT,
+                    finalTotalHT,
+                    baseMonthlyMaintenance,
+                    finalMonthlyMaintenance,
+                    activeDiscount,
+                    pagesMaint,
+                    connectorsMaint,
+                    durationHuman,
+                    selectedConnectors
+                };
+            }
+
+            function updateSummary() {
+                const d = computeTotals();
+
+                document.getElementById('summary-title').textContent =
+                    `Devis estimatif — ${d.type.name}`;
+
+                document.getElementById('summary-pages-label').textContent =
+                    `Pages & UI (${state.pages} ${state.pages > 1 ? 'pages' : 'page'})`;
+                document.getElementById('summary-pages-price').textContent = formatEUR(d.pagesCost);
+
+                document.getElementById('summary-setup-price').textContent = formatEUR(d.setupPrice);
+                document.getElementById('summary-connectors-price').textContent = formatEUR(d.connectorsFixed);
+
+                document.getElementById('summary-labor-label').textContent =
+                    `Dev + marge (${d.billableDevHours} h × ${HOURLY_RATE} €/h)`;
+                document.getElementById('summary-labor-price').textContent = formatEUR(d.laborCost);
+
+                document.getElementById('summary-dev-time').textContent = d.durationHuman;
+
+                // Affichage Total Création avec ou sans remise
+                const oldTotalEl = document.getElementById('summary-total-old');
+                const noteTotalEl = document.getElementById('summary-discount-note');
+                if (d.activeDiscount) {
+                    oldTotalEl.style.display = 'block';
+                    oldTotalEl.textContent = formatEUR(d.baseTotalHT);
+                    noteTotalEl.textContent = `Tarif ${d.activeDiscount.label} (${d.activeDiscount.percentText})`;
+                } else {
+                    oldTotalEl.style.display = 'none';
+                    noteTotalEl.textContent = 'Paiement à la livraison / jalons';
+                }
+                document.getElementById('summary-total-price').textContent = formatEUR(d.finalTotalHT);
+
+                // Affichage Maintenance avec ou sans remise
+                const oldMaintEl = document.getElementById('summary-maint-old');
+                if (d.activeDiscount) {
+                    oldMaintEl.style.display = 'block';
+                    oldMaintEl.textContent = `${formatEUR(d.baseMonthlyMaintenance)}/mois`;
+                } else {
+                    oldMaintEl.style.display = 'none';
+                }
+                document.getElementById('summary-maint-price').innerHTML =
+                    `${formatEUR(d.finalMonthlyMaintenance)}<span>/mois</span>`;
+
+                const maintParts = [`Base ${d.type.name} (${d.type.maintBase} €)`];
+                if (d.pagesMaint > 0) maintParts.push(`pages sup. (+${d.pagesMaint} €)`);
+                if (d.connectorsMaint > 0) maintParts.push(`options actives (+${d.connectorsMaint} €)`);
+                if (d.activeDiscount) maintParts.push(`remise ${d.activeDiscount.percentText} appliquée`);
+
+                document.getElementById('summary-maint-detail').textContent =
+                    `${maintParts.join(' + ')} — Mises à jour, correctifs, sécurité & suivi technique.`;
+
+                const listEl = document.getElementById('summary-included-list');
+                const items = [
+                    `Config. comptes & infra Cloud (${d.setupHours} h)`,
+                    `Marge technique & recette (+${d.marginHours} h)`,
+                    ...d.selectedConnectors.map(c => `${c.title} (+${c.hours} h)`)
+                ];
+                listEl.innerHTML = items.map(txt => `<li>${txt}</li>`).join('');
+            }
+
+            // Recherche en direct
+            document.getElementById('connector-search-input').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderConnectors();
+            });
+
+            // Génération PDF
+            document.getElementById('btn-download-pdf').addEventListener('click', () => {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    alert('Le module PDF est en cours de chargement, réessayez dans un instant.');
+                    return;
+                }
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+                const d = computeTotals();
+                const dateStr = new Date().toLocaleDateString('fr-FR');
+
+                // En-tête vert MDCP
+                doc.setFillColor(0, 49, 8);
+                doc.rect(0, 0, 210, 34, 'F');
+                doc.setTextColor(254, 255, 242);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(18);
+                doc.text('MDCP — Estimation de Projet & Maintenance', 15, 16);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(163, 188, 183);
+                doc.text(`Simulation indicative générée le ${dateStr} • Développeur indépendant`, 15, 24);
+
+                let y = 45;
+                doc.setTextColor(18, 21, 19);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(13);
+                doc.text(`Projet : ${d.type.title}`, 15, y);
+
+                y += 6.5;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(51, 65, 85);
+                doc.text(`Architecture : ${state.pages} ${state.pages > 1 ? 'pages / écrans' : 'page'}   |   Charge estimée : ${d.durationHuman}`, 15, y);
+
+                // Tableau synthèse chiffrée
+                y += 11;
+                doc.setFillColor(238, 244, 241);
+                doc.rect(15, y - 5, 180, 9, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(0, 49, 8);
+                doc.text('Poste budgétaire', 18, y + 1);
+                doc.text('Montant HT', 190, y + 1, { align: 'right' });
+
+                const rows = [
+                    [`Création & intégration UI (${state.pages} ${state.pages > 1 ? 'pages' : 'page'}, ~${d.pagesHours} h)`, formatEUR(d.pagesCost)],
+                    [`Configuration comptes & Cloud (Cloudflare, Stripe, Google... — ${d.setupHours} h)`, formatEUR(d.setupPrice)],
+                    [`Connecteurs & fonctionnalités (setup fixe)`, formatEUR(d.connectorsFixed)],
+                    [`Main-d'œuvre développement + marge sécurité 15 % (${d.billableDevHours} h × ${HOURLY_RATE} €/h)`, formatEUR(d.laborCost)]
+                ];
+
+                if (d.activeDiscount) {
+                    rows.push([`Sous-total avant remise`, formatEUR(d.baseTotalHT)]);
+                    rows.push([`Remise tarif préférentiel : ${d.activeDiscount.label} (${d.activeDiscount.percentText})`, `- ${formatEUR(d.baseTotalHT - d.finalTotalHT)}`]);
+                }
+
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(26, 32, 28);
+                rows.forEach(([label, val]) => {
+                    y += 9;
+                    doc.text(label, 18, y);
+                    doc.text(val, 190, y, { align: 'right' });
+                    doc.setDrawColor(215, 224, 220);
+                    doc.line(15, y + 2.6, 195, y + 2.6);
+                });
+
+                // Total Création
+                y += 12;
+                doc.setFillColor(0, 49, 8);
+                doc.roundedRect(15, y - 6, 180, 13, 3, 3, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11.5);
+                doc.setTextColor(254, 255, 242);
+                const totalLabelPDF = d.activeDiscount
+                    ? `TOTAL CRÉATION APRÈS REMISE (${d.activeDiscount.percentText}) HT`
+                    : 'ESTIMATION CRÉATION DU PROJET (HT)';
+                doc.text(totalLabelPDF, 20, y + 2.5);
+                doc.text(formatEUR(d.finalTotalHT), 190, y + 2.5, { align: 'right' });
+
+                // Encart Maintenance Mensuelle dans le PDF
+                y += 15;
+                doc.setFillColor(233, 255, 236);
+                doc.setDrawColor(0, 49, 8);
+                doc.roundedRect(15, y - 5, 180, 14, 3, 3, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10.5);
+                doc.setTextColor(0, 49, 8);
+                doc.text('FORFAIT MAINTENANCE & SUIVI TECHNIQUE (MENSUEL)', 20, y + 1.5);
+                doc.setFontSize(12);
+                doc.text(`${formatEUR(d.finalMonthlyMaintenance)} / mois`, 190, y + 1.5, { align: 'right' });
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.2);
+                doc.setTextColor(51, 65, 85);
+                const maintSubPDF = d.activeDiscount
+                    ? `Tarif préférentiel ${d.activeDiscount.label} (${d.activeDiscount.percentText} sur ${formatEUR(d.baseMonthlyMaintenance)}/mois) — Mises à jour & suivi.`
+                    : 'Inclut surveillance, mises à jour de sécurité, correctifs et maintien des connecteurs.';
+                doc.text(maintSubPDF, 20, y + 6.5);
+
+                // Liste des connecteurs
+                y += 17;
+                doc.setTextColor(18, 21, 19);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10.5);
+                doc.text('Connecteurs & fonctionnalités sélectionnés :', 15, y);
+
+                y += 6;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(51, 65, 85);
+
+                if (d.selectedConnectors.length === 0) {
+                    doc.text('• Aucun connecteur additionnel sélectionné', 18, y);
+                    y += 5.5;
+                } else {
+                    d.selectedConnectors.forEach(c => {
+                        if (y > 238) {
+                            doc.addPage();
+                            y = 20;
+                        }
+                        const maintInfo = c.maintMonthly > 0 ? `, +${c.maintMonthly} €/mois maint.` : '';
+                        doc.text(`• ${c.title} (+${c.hours} h dev, +${c.price} € fixe${maintInfo})`, 18, y);
+                        y += 5.2;
+                    });
+                }
+
+                // Mentions légales & Frais externes / Quotas gratuits
+                const disclaimerY = Math.max(y + 7, 246);
+                doc.setFillColor(248, 250, 249);
+                doc.setDrawColor(0, 49, 8);
+                doc.roundedRect(15, disclaimerY, 180, 36, 2, 2, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.3);
+                doc.setTextColor(0, 49, 8);
+                doc.text('FRAIS EXTERNES, QUOTAS GRATUITS & VALEUR INDICATIVE', 19, disclaimerY + 5.5);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.8);
+                doc.setTextColor(51, 65, 85);
+                const disclaimerText =
+                    '1. Frais prestataires tiers : Les commissions Stripe, abonnements API/IA, emails transactionnels ou noms de domaine ne sont pas inclus. Nous sélectionnons les services offrant les quotas gratuits les plus élevés (Cloudflare, etc.), mais en cas d’explosion de votre projet ou de votre trafic, les dépassements seront à régler auprès des fournisseurs.\n' +
+                    '2. Prix approximatif : Cette estimation n’a pas de valeur contractuelle. Seul un devis établi par un professionnel après étude de votre cahier des charges fait foi.';
+                const splitDisclaimer = doc.splitTextToSize(disclaimerText, 172);
+                doc.text(splitDisclaimer, 19, disclaimerY + 10.5);
+
+                doc.save(`estimation-devis-${d.type.id}-mdcp.pdf`);
+            });
+
+            // Copier le résumé texte
+            document.getElementById('btn-copy-quote').addEventListener('click', async () => {
+                const d = computeTotals();
+                const connectorsLines = d.selectedConnectors.length > 0
+                    ? d.selectedConnectors.map(c => `  • ${c.title} : +${c.hours} h / +${c.price} €${c.maintMonthly ? ` (+${c.maintMonthly} €/mois)` : ''}`).join('\n')
+                    : '  • Aucun connecteur additionnel';
+
+                const discountLines = d.activeDiscount
+                    ? [
+                        `- Sous-total standard : ${formatEUR(d.baseTotalHT)}`,
+                        `- Tarif préférentiel ${d.activeDiscount.label} (${d.activeDiscount.percentText}) : -${formatEUR(d.baseTotalHT - d.finalTotalHT)}`
+                    ]
+                    : [];
+
+                const quoteText = [
+                    `ESTIMATION APPROXIMATIVE DE PROJET — MDCP`,
+                    `=============================================`,
+                    `Projet : ${d.type.title} (${state.pages} ${state.pages > 1 ? 'pages' : 'page'})`,
+                    `Charge totale estimée : ${d.durationHuman} (dont +${d.marginHours} h de marge sécurité)`,
+                    ``,
+                    `Connecteurs retenus :`,
+                    connectorsLines,
+                    ``,
+                    `Détail Création :`,
+                    `- Pages & UI : ${formatEUR(d.pagesCost)}`,
+                    `- Configuration comptes & Cloud : ${formatEUR(d.setupPrice)}`,
+                    `- Connecteurs (frais fixes) : ${formatEUR(d.connectorsFixed)}`,
+                    `- Développement (${d.billableDevHours} h × ${HOURLY_RATE} €/h) : ${formatEUR(d.laborCost)}`,
+                    ...discountLines,
+                    `---------------------------------------------`,
+                    `TOTAL CRÉATION ESTIMATIF HT : ${formatEUR(d.finalTotalHT)}`,
+                    `MAINTENANCE MENSUELLE ESTIMÉE : ${formatEUR(d.finalMonthlyMaintenance)} / mois${d.activeDiscount ? ` (tarif ${d.activeDiscount.label} ${d.activeDiscount.percentText})` : ''}`,
+                    `---------------------------------------------`,
+                    `Note 1 : Les frais des abonnements/commissions tiers (Stripe, API, emails...) ne sont pas pris en compte. Les services avec les meilleurs quotas gratuits sont privilégiés, mais en cas d'explosion de votre projet, il faudra payer les dépassements.`,
+                    `Note 2 : Prix approximatif donné à titre indicatif. Un professionnel vous remettra un devis réel après étude de votre besoin.`
+                ].join('\n');
+
+                try {
+                    await navigator.clipboard.writeText(quoteText);
+                    const btn = document.getElementById('btn-copy-quote');
+                    const label = document.getElementById('btn-copy-text');
+                    btn.classList.add('copied');
+                    label.textContent = 'Résumé copié !';
+                    setTimeout(() => {
+                        btn.classList.remove('copied');
+                        label.textContent = 'Copier le résumé texte';
+                    }, 2200);
+                } catch (err) {
+                    alert(quoteText);
+                }
+            });
+
+            document.getElementById('btn-reset-quote').addEventListener('click', () => {
+                state.searchQuery = '';
+                state.discountId = null;
+                document.getElementById('connector-search-input').value = '';
+                updateDiscountButtonsUI();
+                selectProjectType(state.typeId);
+            });
+
+            function renderAll() {
+                renderProjectTypes();
+                renderPagesSelector();
+                renderConnectors();
+                updateSummary();
+            }
+
+            renderAll();
+        })();
+    </script>
 </body>
 
 </html>

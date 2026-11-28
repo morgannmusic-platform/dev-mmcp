@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
     displayName TEXT,
     phone TEXT,
     company TEXT,
+    admin INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -29,3 +30,12 @@ CREATE TABLE IF NOT EXISTS projects (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE projects ADD COLUMN project_type TEXT DEFAULT 'landing';
+ALTER TABLE projects ADD COLUMN pages_count INTEGER DEFAULT 1;
+ALTER TABLE projects ADD COLUMN work_time TEXT DEFAULT '';
+ALTER TABLE projects ADD COLUMN options TEXT DEFAULT '[]';
+ALTER TABLE projects ADD COLUMN monthly_maintenance REAL DEFAULT 0;
+ALTER TABLE projects ADD COLUMN discount TEXT DEFAULT '';
+
+ALTER TABLE users ADD COLUMN admin INTEGER DEFAULT 0;
